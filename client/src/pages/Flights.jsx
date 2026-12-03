@@ -8,6 +8,60 @@ function Bars({ data }) {
   return <div className="bars">{data.map(d => <div className="bar-column" key={d.booking_window}><b>{money(d.avg_price)}</b><div className="bar-track"><div className="bar" style={{ height: `${Number(d.avg_price) / max * 100}%` }} /></div><span>{d.booking_window}</span></div>)}</div>;
 }
 
+function RouteReliability({ origin, destination }) {
+  const params = new URLSearchParams({ origin, destination });
+  const state = useData(`/routes/reliability?${params}`);
+
+  return (
+    <Card>
+      <div className="section-heading">
+        <div>
+          <h2>Airline reliability on this route</h2>
+          <p>{origin} → {destination} · All 2025 flights</p>
+        </div>
+      </div>
+
+      <Status state={state}>
+        {state.data?.length ? (
+          <>
+            <div className="table-scroll">
+              <table aria-label="Airline reliability on this route">
+                <thead>
+                  <tr>
+                    <th>Airline</th>
+                    <th>Scheduled flights</th>
+                    <th>Departure delay rate</th>
+                    <th>Arrival delay rate</th>
+                    <th>Cancellation rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {state.data.map((row, index) => (
+                    <tr key={index}>
+                      <td>{row.airline_name}</td>
+                      <td>{number(row.total_flights)}</td>
+                      <td>{pct(row.out_delay_rate)}</td>
+                      <td>{pct(row.in_delay_rate)}</td>
+                      <td>{pct(row.cancellation_rate)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="caption">
+              A delay is 15 minutes or more. Departure and arrival rates use
+              flights with a recorded delay value for that measure. Cancellation
+              rates use all scheduled flights.
+            </p>
+          </>
+        ) : (
+          <p className="status">No 2025 flights recorded for this route.</p>
+        )}
+      </Status>
+    </Card>
+  );
+}
+
 function flightTime(value) {
   if (value == null) return '—';
   const hhmm = String(value).padStart(4, '0');
@@ -23,6 +77,7 @@ export default function Flights({ airports }) {
   const [ticketType, setTicketType] = useState('any');
   const [sort, setSort] = useState('departure');
   const [search, setSearch] = useState('');
+  const [submittedRoute, setSubmittedRoute] = useState(null);
   const results = useData(search);
   const trends = useData(search ? '/flights/booking-trends' : null);
   const options = airports.data || [];
@@ -37,6 +92,7 @@ export default function Flights({ airports }) {
     if (departureStart) params.set('departureStart', departureStart);
     if (departureEnd) params.set('departureEnd', departureEnd);
     setSearch(`/flights/search?${params}`);
+    setSubmittedRoute({ origin, destination });
   }
   return <>
     <Title title="Find flights" description="Compare flight times, reliability and price history." />
@@ -64,5 +120,13 @@ export default function Flights({ airports }) {
       </Card>
       <Card><div className="section-heading"><div><h2>Ticket price trends</h2><p>Average fare by days before departure. Based on 2022 data.</p></div><span className="section-icon">↗</span></div>{search && <Status state={trends}><Bars data={trends.data} /></Status>}</Card>
     </div>
+    
+    {submittedRoute && (
+      <RouteReliability
+        key={`${submittedRoute.origin}-${submittedRoute.destination}`}
+        origin={submittedRoute.origin}
+        destination={submittedRoute.destination}
+      />
+    )}
   </>;
 }
