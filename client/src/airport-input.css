@@ -6,6 +6,7 @@
 .airport-popup li, .airport-popup p { margin: 0; padding: 9px 12px; font-size: 14px; }
 .airport-popup li { cursor: pointer; }
 .airport-popup li:hover, .airport-popup [aria-selected="true"] { background: #edf5ff; }
+.selector-row > .airport-input {flex: 1; min-width: 0;}
 
 @media (max-width: 850px) {
   .search-grid > label:last-of-type { grid-column: 1 / 3; }

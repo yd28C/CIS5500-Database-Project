@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useData, number, pct } from "../api";
-import { Status, Card, Title, Select, Metric, Routes } from "../components";
+import { Status, Card, Title, Metric, Routes } from "../components";
+import AirportInput from "../AirportInput";
+
 function WeatherChart({ data }) {
   if (!data?.length) return <p className="status">No weather data available.</p>;
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -14,8 +16,144 @@ function Airports({ airports }) {
   const base = selected ? `/airports/${selected.code}` : null;
   const summary = useData(base ? `${base}/overview?year=${selected.year}` : null), routes = useData(base ? `${base}/top-routes?limit=5&year=${selected.year}` : null), efficiency = useData(base ? `${base}/efficiency?year=${selected.year}` : null), weather = useData(base ? `${base}/weather-reliability?year=${selected.year}` : null);
   const s = summary.data, e = efficiency.data;
-  return <><Title title="Explore airports" description="Get to know airport traffic, connectivity, and seasonal weather." /><Card className="selector selector-row"><Select label="Select an airport" value={code} onChange={setCode}>{(airports.data || []).length ? airports.data.map((a) => <option key={a.airport_code} value={a.airport_code}>{a.airport_code} · {a.city || "Unknown city"}</option>) : <option value="PHL">PHL · Philadelphia</option>}</Select><button className="primary" onClick={() => setSelected({ code, year })}>Search</button></Card>{selected ? <><Card className="profile airport-profile"><Status state={summary}><div className="airport-art"><span>✈</span><small>AIRPORT PROFILE</small><strong>{selected.code}</strong></div><div className="airport-info"><span className="eyebrow">AIRPORT OVERVIEW · {selected.year}</span><h2>{s?.city || "Airport"} <span className="muted">({selected.code})</span></h2><div className="metrics"><Metric icon="⌁" value={number(s?.total_scheduled_operations)} label="Scheduled operations" /><Metric icon="✈" value={number(s?.airlines_served)} label="Airlines served" /><Metric icon="◎" value={number(s?.destinations)} label="Destinations" /></div></div></Status></Card><div className="two-col"><Card><div className="section-heading"><div><h2>Busiest routes</h2></div><span className="pill">TOP 5</span></div><Routes state={routes} /></Card><Card><div className="section-heading"><div><h2>Airport efficiency</h2></div></div><Status state={efficiency}><div className="efficiency"><div><span>◷</span><p>Departure delay rate<strong>{pct(e?.out_delay_rate)}</strong></p></div><div><span>⊗</span><p>Cancellation rate<strong>{pct(e?.cancellation_rate)}</strong></p></div><div><span>↗</span><p>Average taxi-out time<strong>{e?.avg_taxi_out_min == null ? "\u2014" : `${number(e.avg_taxi_out_min)} min`}</strong></p></div><div><span>↘</span><p>Average taxi-in time<strong>{e?.avg_taxi_in_min == null ? "\u2014" : `${number(e.avg_taxi_in_min)} min`}</strong></p></div></div></Status></Card></div><Card><div className="section-heading"><div><h2>Seasonal weather & flight reliability</h2></div></div><Status state={weather}><WeatherChart data={weather.data} /></Status></Card></> : null}</>;
-}
+   return (
+    <><Title title="Explore airports" description="Get to know airport traffic, connectivity, and seasonal weather."/>
+    <Card className="selector">
+      <form className="selector-row" onSubmit={(event) => {event.preventDefault(); if (code) setSelected({ code, year });}}>
+          <AirportInput
+            label="Browse airports or search by city or code"
+            airports={airports.data ?? []}
+            value={code}
+            onChange={setCode}
+            browseAll/>
+          <button type="submit" className="primary" disabled={!code}>
+            Search
+          </button>
+        </form>
+      </Card>
+
+      {selected && (
+        <>
+          <Card className="profile airport-profile">
+            <Status state={summary}>
+              <div className="airport-art">
+                <span>✈</span>
+                <small>AIRPORT PROFILE</small>
+                <strong>{selected.code}</strong>
+              </div>
+
+              <div className="airport-info">
+                <span className="eyebrow">
+                  AIRPORT OVERVIEW · {selected.year}
+                </span>
+
+                <h2>
+                  {s?.city || "Airport"}{" "}
+                  <span className="muted">({selected.code})</span>
+                </h2>
+
+                <div className="metrics">
+                  <Metric
+                    icon="⌁"
+                    value={number(s?.total_scheduled_operations)}
+                    label="Scheduled operations"
+                  />
+                  <Metric
+                    icon="✈"
+                    value={number(s?.airlines_served)}
+                    label="Airlines served"
+                  />
+                  <Metric
+                    icon="◎"
+                    value={number(s?.destinations)}
+                    label="Destinations"
+                  />
+                </div>
+              </div>
+            </Status>
+          </Card>
+
+          <div className="two-col">
+            <Card>
+              <div className="section-heading">
+                <div>
+                  <h2>Busiest routes</h2>
+                </div>
+                <span className="pill">TOP 5</span>
+              </div>
+              <Routes state={routes} />
+            </Card>
+
+            <Card>
+              <div className="section-heading">
+                <div>
+                  <h2>Airport efficiency</h2>
+                </div>
+              </div>
+
+              <Status state={efficiency}>
+                <div className="efficiency">
+                  <div>
+                    <span>◷</span>
+                    <p>
+                      Departure delay rate
+                      <strong>{pct(e?.out_delay_rate)}</strong>
+                    </p>
+                  </div>
+
+                  <div>
+                    <span>⊗</span>
+                    <p>
+                      Cancellation rate
+                      <strong>{pct(e?.cancellation_rate)}</strong>
+                    </p>
+                  </div>
+
+                  <div>
+                    <span>↗</span>
+                    <p>
+                      Average taxi-out time
+                      <strong>
+                        {e?.avg_taxi_out_min == null
+                          ? "—"
+                          : `${number(e.avg_taxi_out_min)} min`}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <div>
+                    <span>↘</span>
+                    <p>
+                      Average taxi-in time
+                      <strong>
+                        {e?.avg_taxi_in_min == null
+                          ? "—"
+                          : `${number(e.avg_taxi_in_min)} min`}
+                      </strong>
+                    </p>
+                  </div>
+                </div>
+              </Status>
+            </Card>
+          </div>
+
+          <Card>
+            <div className="section-heading">
+              <div>
+                <h2>Seasonal weather &amp; flight reliability</h2>
+              </div>
+            </div>
+
+            <Status state={weather}>
+              <WeatherChart data={weather.data} />
+            </Status>
+          </Card>
+        </>
+      )}
+    </>
+  );
+} 
+
 var Airports_default = Airports;
 export {
   Airports_default as default

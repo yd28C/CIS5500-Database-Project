@@ -25,7 +25,7 @@ function matchRank(airport, term) {
   return 4;
 }
 
-export default function AirportInput({ label, airports, value, onChange }) {
+export default function AirportInput({ label, airports, value, onChange, browseAll = false }) {
   const id = useId();
   const input = useRef(null);
   const [draft, setDraft] = useState(null);
@@ -38,7 +38,7 @@ export default function AirportInput({ label, airports, value, onChange }) {
     .map(airport => ({ airport, rank: matchRank(airport, term) }))
     .filter(item => item.rank < 4)
     .sort((a, b) => a.rank - b.rank || a.airport.airport_code.localeCompare(b.airport.airport_code))
-    .slice(0, 10)
+    .slice(0, browseAll ? airports.length : 10)
     .map(item => item.airport) : [];
 
   useEffect(() => {
@@ -92,6 +92,7 @@ export default function AirportInput({ label, airports, value, onChange }) {
       aria-activedescendant={open && matches[active] ? id + '-' + active : undefined}
       placeholder="City or airport code" value={text}
       onFocus={e => { e.target.select(); setOpen(true); }}
+      onClick={() => setOpen(true)}
       onBlur={() => { setOpen(false); setActive(-1); if (value) setDraft(null); }}
       onChange={e => edit(e.target.value)} onKeyDown={keyDown} />
     <div className="airport-popup" hidden={!open}>
