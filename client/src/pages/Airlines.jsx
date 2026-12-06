@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { useData, number, money, pct } from "../api";
 import { Status, Card, Title, Metric, Routes } from "../components";
+import AirlineComparison from "./AirlineComparison";
 
 function AirlineProfile({ summary, selected }) {
   const s = summary.data;
+  const airlineName = s?.airline_name || selected;
   const profileMissing = s && [
     s.cities_served,
     s.airports_served,
@@ -19,23 +21,23 @@ function AirlineProfile({ summary, selected }) {
           <div>
             <span className="eyebrow">AIRLINE PROFILE</span>
             <h2>
-              {s?.airline_name || selected}{" "}
+              {airlineName}{" "}
               <span className="muted">({selected})</span>
             </h2>
+            <p className="caption">
+              {profileMissing
+                ? `The 2022 Expedia dataset has no network or fare records for ${airlineName}.`
+                : "Network and fare figures come from the 2022 Expedia dataset."}
+            </p>
           </div>
         </div>
 
-        {profileMissing ? (
-          <p className="caption">
-            The 2022 dataset has no network or fare data for this airline.
-            See its 2025 top routes and reliability statistics below.
-          </p>
-        ) : (
+        {s && !profileMissing && (
           <div className="metrics">
-            <Metric icon="◎" value={number(s?.cities_served)} label="Cities served" />
-            <Metric icon="⌁" value={number(s?.airports_served)} label="Airports served" />
-            <Metric icon="✈" value={number(s?.total_routes)} label="Routes" />
-            <Metric icon="$" value={money(s?.avg_ticket_price)} label="Average ticket price (2022)" />
+            <Metric icon="◎" value={number(s.cities_served)} label="Cities served" />
+            <Metric icon="⌁" value={number(s.airports_served)} label="Airports served" />
+            <Metric icon="✈" value={number(s.total_routes)} label="Routes" />
+            <Metric icon="$" value={money(s.avg_ticket_price)} label="Average ticket price (2022)" />
           </div>
         )}
       </Status>
@@ -176,7 +178,7 @@ function DelayCauses({ performance }) {
   );
 }
 
-export default function Airlines({ airlines }) {
+export default function Airlines({ airlines, airports }) {
   const [code, setCode] = useState("AA");
   const [selected, setSelected] = useState(null);
   const options = airlines.data || [];
@@ -238,33 +240,47 @@ export default function Airlines({ airlines }) {
         <>
           <AirlineProfile summary={summary} selected={selected} />
 
+          <p className="caption">
+            Route rankings, reliability metrics, and airline comparisons use 2025 flight records.
+          </p>
+
           <div className="two-col airline-dashboard">
             <Card>
-              <h2>Top 5 routes · 2025</h2>
-              <Routes state={routes} />
+              <h2>Top 5 routes</h2>
+              <Routes state={routes} airports={airports} />
             </Card>
 
             <Card>
-              <h2>Reliability performance · 2025</h2>
+              <h2>Reliability performance</h2>
               <Status state={reliability}>
                 <ReliabilityPerformance performance={performance} />
               </Status>
             </Card>
 
             <Card>
-              <h2>Departure delays by precipitation · 2025</h2>
+              <h2>Departure delays by precipitation</h2>
               <Status state={reliability}>
                 <DepartureWeather performance={performance} />
               </Status>
             </Card>
 
             <Card>
-              <h2>Delay minutes by cause · 2025</h2>
+              <h2>Delay minutes by cause</h2>
+              <p className="caption">
+                Share of total reported delay minutes attributed to each cause.
+              </p>
               <Status state={reliability}>
                 <DelayCauses performance={performance} />
               </Status>
             </Card>
           </div>
+
+          <AirlineComparison
+            key={selected}
+            primary={selected}
+            options={options}
+            reliability={reliability}
+          />
         </>
       )}
     </>

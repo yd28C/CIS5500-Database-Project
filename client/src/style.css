@@ -81,3 +81,24 @@
   color: #194b95;
   font-weight: 600;
 }
+.route-cities {
+  display: block;
+  margin-top: 3px;
+  color: #536981;
+}
+
+.airline-comparison label {
+  display: grid;
+  gap: 6px;
+  max-width: 22rem;
+}
+
+.airline-comparison table {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.airline-comparison tbody th {
+  text-transform: none;
+  letter-spacing: normal;
+}
