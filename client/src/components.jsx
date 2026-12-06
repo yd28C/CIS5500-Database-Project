@@ -14,10 +14,10 @@ function Title({ eyebrow, title, description }) {
 function Select({ label, value, onChange, children }) {
   return <label><span>{label}</span><select value={value} onChange={(e) => onChange(e.target.value)}>{children}</select></label>;
 }
-function Metric({ label, value, icon }) {
-  return <div className="metric"><span className="metric-icon">{icon}</span><strong>{value}</strong><span>{label}</span></div>;
+function Metric({ label, value, icon, note }) {
+  return <div className="metric"><span className="metric-icon">{icon}</span><strong>{value}</strong><span className="metric-label">{label}</span>{note && <small className="metric-note">{note}</small>}</div>;
 }
-function Routes({ state, airports = [] }) {
+function Routes({ state, airports = [], destinationOnly = false }) {
   const cities = new Map(airports.map((a) => [a.airport_code, a.city]));
 
   return (
@@ -37,12 +37,13 @@ function Routes({ state, airports = [] }) {
 
               return (
                 <tr key={`${r.origin_code}-${r.destination_code}`}>
-                  <td>
+                  <td className={destinationOnly && destination ? "route-with-city" : undefined}>
                     <b>{r.origin_code}</b>
                     <span className="route-dash"> → </span>
                     <b>{r.destination_code}</b>
 
-                    {(origin || destination) && (
+                    {destinationOnly && destination && <span className="route-city"> ({destination})</span>}
+                    {!destinationOnly && (origin || destination) && (
                       <small className="route-cities">
                         {origin || r.origin_code} → {destination || r.destination_code}
                       </small>

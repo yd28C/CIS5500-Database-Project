@@ -2,14 +2,9 @@ import React, { useState } from "react";
 import { useData, number, pct } from "../api";
 import { Status, Card, Title, Metric, Routes } from "../components";
 import AirportInput from "../AirportInput";
+import AirportWeather from "../AirportWeather";
 const AirportRouteMap = React.lazy(() => import("./AirportRouteMap"));
 
-function WeatherChart({ data }) {
-  if (!data?.length) return <p className="status">No weather data available.</p>;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const line = (key, max) => data.map((d, i) => d[key] == null ? null : `${40 + i * 46},${160 - Math.min(Number(d[key]) / max, 1) * 130}`).filter(Boolean).join(" ");
-  return <div className="chart-wrap"><div className="legend"><span><i className="red" /> Delay rate</span><span><i className="pink" /> Cancellation rate</span><span><i className="blue" /> Monthly high °F</span></div><svg viewBox="0 0 590 195" role="img" aria-label="Monthly delay, cancellation and high temperature trends">{[30, 62, 95, 127, 160].map((y) => <line key={y} x1="40" y1={y} x2="550" y2={y} stroke="#e5edf4" />)}<polyline points={line("out_delay_rate", 100)} fill="none" stroke="#ee655e" strokeWidth="3" /><polyline points={line("cancellation_rate", 100)} fill="none" stroke="#f3a1ae" strokeWidth="3" /><polyline points={line("monthly_max_temp_f", 120)} fill="none" stroke="#2670e9" strokeWidth="3" />{months.map((m, i) => <text key={m} x={40 + i * 46} y="184" textAnchor="middle">{m}</text>)}</svg><p className="caption">Lines use separate scales: rates 0–100%, temperature 0–120°F. Missing observations are omitted.</p></div>;
-}
 function Airports({ airports }) {
   const [code, setCode] = useState("PHL");
   const year = "2025";
@@ -58,18 +53,22 @@ function Airports({ airports }) {
                     icon="⌁"
                     value={number(s?.total_scheduled_operations)}
                     label="Scheduled operations"
+                    note="Departures + arrivals, incl. cancellations."
                   />
                   <Metric
                     icon="✈"
                     value={number(s?.airlines_served)}
-                    label="Airlines served"
+                    label="Airlines in dataset"
                   />
                   <Metric
                     icon="◎"
                     value={number(s?.destinations)}
-                    label="Destinations"
+                    label="Nonstop destinations"
                   />
                 </div>
+                <p className="caption airport-data-note">
+                  Based on {selected.year} BTS reporting-carrier data for U.S. domestic flights.
+                </p>
               </div>
             </Status>
           </Card>
@@ -78,11 +77,11 @@ function Airports({ airports }) {
             <Card>
               <div className="section-heading">
                 <div>
-                  <h2>Busiest routes</h2>
+                  <h2>Busiest routes from {selected.code}</h2>
                 </div>
                 <span className="pill">TOP 5</span>
               </div>
-              <Routes state={routes} />
+              <Routes state={routes} airports={airports.data ?? []} destinationOnly />
             </Card>
 
             <Card>
@@ -105,8 +104,24 @@ function Airports({ airports }) {
                   <div>
                     <span>⊗</span>
                     <p>
-                      Cancellation rate
+                      Departure cancellation rate
                       <strong>{pct(e?.cancellation_rate)}</strong>
+                    </p>
+                  </div>
+
+                  <div>
+                    <span>◷</span>
+                    <p>
+                      Delayed departures · 15+ min
+                      <strong>{number(e?.delayed_departures)}</strong>
+                    </p>
+                  </div>
+
+                  <div>
+                    <span>⊗</span>
+                    <p>
+                      Cancelled departures
+                      <strong>{number(e?.cancelled_departures)}</strong>
                     </p>
                   </div>
 
@@ -166,7 +181,7 @@ function Airports({ airports }) {
             </div>
 
             <Status state={weather}>
-              <WeatherChart data={weather.data} />
+              <AirportWeather key={`${selected.code}-${selected.year}`} data={weather.data} airportCode={selected.code} year={selected.year} />
             </Status>
           </Card>
         </>
