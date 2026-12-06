@@ -3,3 +3,81 @@
 
 .selector-row { align-items: end; }
 .delay-causes{display:grid;gap:14px;margin-top:22px}.delay-row{display:grid;grid-template-columns:140px 1fr 55px 110px;gap:12px;align-items:center;font-size:13px;color:#526780}.delay-track{height:12px;background:#edf3f9;border-radius:5px;overflow:hidden}.delay-bar{height:100%;background:#4289ef;border-radius:5px}.delay-row strong{text-align:right;color:#23416a}.delay-row small{text-align:right;color:#8193a8}@media(max-width:560px){.delay-row{grid-template-columns:100px 1fr 45px}.delay-row small{grid-column:2/4}}
+/* Airline dashboard */
+.airline-dashboard {
+  margin-bottom: 20px;
+}
+
+.airline-dashboard > .card {
+  min-width: 0;
+  margin: 0;
+}
+
+.airline-dashboard .caption,
+.airline-dashboard small {
+  color: #536981;
+}
+
+.airline-dashboard small {
+  font-size: 12px;
+}
+
+.arrival-headline {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+  background: #eff5ff;
+  border-radius: 10px;
+}
+
+.arrival-headline strong {
+  color: #194b95;
+  font-size: 2.25rem;
+  line-height: 1.12;
+}
+
+.arrival-details {
+  margin: 12px 0 0;
+}
+
+.arrival-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e8eff5;
+}
+
+.arrival-details dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.airline-dashboard .chart-description,
+.weather-comparison {
+  line-height: 1.45;
+}
+
+.airline-dashboard .chart-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.weather-group {
+  margin-top: 18px;
+}
+
+.weather-group .delay-track,
+.cause-group .delay-track {
+  height: 8px;
+  margin: 6px 0 3px;
+}
+
+.weather-comparison {
+  margin-bottom: 0;
+  color: #194b95;
+  font-weight: 600;
+}

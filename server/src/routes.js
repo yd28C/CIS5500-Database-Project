@@ -8,21 +8,25 @@ const router = express.Router();
 // GET /airlines: all airlines (for dropdowns)
 router.get('/airlines', async (req, res, next) => {
   try {
-    const rows = await query(
-    ` SELECT a.airline_code, a.airline_name
+    const rows = await query(`
+      WITH available_airlines AS (
+        SELECT airline_code
+        FROM segment
+        GROUP BY airline_code
+        UNION
+        SELECT airline_code
+        FROM flight_operation
+        WHERE flight_date >= DATE '2025-01-01'
+          AND flight_date < DATE '2026-01-01'
+        GROUP BY airline_code
+      )
+      SELECT a.airline_code, a.airline_name
       FROM airline AS a
-      WHERE EXISTS (
-        SELECT 1
-        FROM segment AS s
-        WHERE s.airline_code = a.airline_code)
-      OR EXISTS (
-        SELECT 1
-        FROM flight_operation AS fo
-        WHERE fo.airline_code = a.airline_code
-          AND fo.flight_date >= DATE '2025-01-01'
-          AND fo.flight_date < DATE '2026-01-01')
-      ORDER BY a.airline_name`
-    );
+      JOIN available_airlines AS available
+        ON available.airline_code = a.airline_code
+      ORDER BY a.airline_name
+    `);
+
     res.json(rows);
   } catch (err) {
     next(err);
