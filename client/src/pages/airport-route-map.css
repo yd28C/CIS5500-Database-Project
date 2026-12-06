@@ -1,0 +1,20 @@
+.airport-route-map .leaflet-container {
+  height: clamp(280px, 35vw, 410px);
+  background: #e2eff6;
+  border: 1px solid #dbe5eb;
+  border-radius: 10px;
+  isolation: isolate;
+  font-family: inherit;
+}
+.airport-route-map .route-map-pin {
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #426480;
+}
+.route-map-pin-origin { background: #19365c; }
+.route-map-pin-destination { background: #3275cc; }
+.airport-route-map .leaflet-marker-icon:focus-visible {
+  outline: 3px solid #173451;
+  outline-offset: 3px;
+}
+.route-map-source { display: block; margin-top: 8px; color: #53677d; }

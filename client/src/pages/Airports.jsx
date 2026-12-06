@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useData, number, pct } from "../api";
 import { Status, Card, Title, Metric, Routes } from "../components";
 import AirportInput from "../AirportInput";
+const AirportRouteMap = React.lazy(() => import("./AirportRouteMap"));
 
 function WeatherChart({ data }) {
   if (!data?.length) return <p className="status">No weather data available.</p>;
@@ -136,6 +137,26 @@ function Airports({ airports }) {
               </Status>
             </Card>
           </div>
+
+          {routes.data?.some((row) => row.origin_code === selected.code) && (
+  <Card>
+    <div className="section-heading">
+      <div>
+        <h2>Busiest routes from {selected.code}</h2>
+        <p>Select a destination on the map to see its flight count.</p>
+      </div>
+    </div>
+
+    <React.Suspense fallback={<p className="caption">Loading map…</p>}>
+      <AirportRouteMap
+        key={selected.code}
+        origin={selected.code}
+        routes={routes.data}
+        airports={airports.data || []}
+      />
+    </React.Suspense>
+  </Card>
+)}
 
           <Card>
             <div className="section-heading">
