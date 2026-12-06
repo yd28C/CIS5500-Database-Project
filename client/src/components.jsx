@@ -17,8 +17,48 @@ function Select({ label, value, onChange, children }) {
 function Metric({ label, value, icon }) {
   return <div className="metric"><span className="metric-icon">{icon}</span><strong>{value}</strong><span>{label}</span></div>;
 }
-function Routes({ state }) {
-  return <Status state={state}>{state.data?.length ? <table><thead><tr><th>Route</th><th className="right">Flights</th></tr></thead><tbody>{state.data.map((r, i) => <tr key={i}><td><b>{r.origin_code}</b><span className="route-dash"> → </span><b>{r.destination_code}</b></td><td className="right">{number(r.number_of_flights)}</td></tr>)}</tbody></table> : <p className="status">No routes found.</p>}</Status>;
+function Routes({ state, airports = [] }) {
+  const cities = new Map(airports.map((a) => [a.airport_code, a.city]));
+
+  return (
+    <Status state={state}>
+      {state.data?.length ? (
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th className="right">Flights</th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.data.map((r) => {
+              const origin = cities.get(r.origin_code);
+              const destination = cities.get(r.destination_code);
+
+              return (
+                <tr key={`${r.origin_code}-${r.destination_code}`}>
+                  <td>
+                    <b>{r.origin_code}</b>
+                    <span className="route-dash"> → </span>
+                    <b>{r.destination_code}</b>
+
+                    {(origin || destination) && (
+                      <small className="route-cities">
+                        {origin || r.origin_code} → {destination || r.destination_code}
+                      </small>
+                    )}
+                  </td>
+                  <td className="right">{number(r.number_of_flights)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : (
+        <p className="status">No routes found.</p>
+      )}
+    </Status>
+  );
 }
 export {
   Card,
