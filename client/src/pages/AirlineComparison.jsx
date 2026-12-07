@@ -22,9 +22,17 @@ function ComparisonTable({ primary, secondary, reliability }) {
           <table aria-label={`2025 reliability for ${primary} and ${secondary}`}>
             <thead>
               <tr>
-                <th>Metric</th>
-                <th className="right">{primary}</th>
-                <th className="right">{secondary}</th>
+                <th scope="col">Metric</th>
+                <th scope="col" className="right">
+                    {reliability.data.airline_name
+                    ? `${reliability.data.airline_name} (${primary})`
+                    : primary}
+                </th>
+                <th scope="col" className="right">
+                    {other.data.airline_name
+                    ? `${other.data.airline_name} (${secondary})`
+                    : secondary}
+                </th>
               </tr>
             </thead>
             <tbody>
