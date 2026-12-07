@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import './airport-input.css';
 
-function location(airport) {
+export function location(airport) {
   const city = airport.city || '';
   if (!airport.state || city.endsWith(`, ${airport.state}`)) return city;
   return [city, airport.state].filter(Boolean).join(', ');

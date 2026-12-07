@@ -91,8 +91,8 @@ function DepartureWeather({ performance }) {
   const wetRate = performance.wet_departure_delay_rate;
   const dryRate = performance.dry_departure_delay_rate;
   const groups = [
-    ["Measurable precipitation", wetRate, performance.wet_measured_departures],
-    ["No measurable precipitation", dryRate, performance.dry_measured_departures],
+    ["Wet days (>0 mm)", wetRate],
+    ["Dry days (0 mm)", dryRate],
   ];
 
   const gap = wetRate == null || dryRate == null
@@ -106,7 +106,7 @@ function DepartureWeather({ performance }) {
         precipitation at the departure airport.
       </p>
 
-      {groups.map(([label, rate, count]) => (
+      {groups.map(([label, rate]) => (
         <div className="weather-group" key={label}>
           <div className="chart-label">
             <span>{label}</span>
@@ -117,22 +117,25 @@ function DepartureWeather({ performance }) {
               <div className="delay-bar" style={{ width: `${rate}%` }} />
             </div>
           )}
-          <small>{number(count)} departures with recorded delay data</small>
         </div>
       ))}
 
       {gap != null && (
         <p className="weather-comparison">
           {gap === 0
-            ? "Both groups had the same reported delay rate."
-            : `With measurable precipitation, the delay rate was ${number(Math.abs(gap))} percentage points ${gap > 0 ? "higher" : "lower"}.`}
+            ? "Wet and dry days had the same reported delay rate."
+            : `The delay rate was ${number(Math.abs(gap))} percentage ${Math.abs(gap) === 1 ? "point" : "points"} ${gap > 0 ? "higher" : "lower"} on wet days.`}
         </p>
       )}
 
-      <p className="caption">
-        {number(performance.unknown_weather_flights)} scheduled flights had
-        no matching precipitation observation.
-      </p>
+      <details className="caption">
+        <summary>Data details</summary>
+        <ul>
+          <li>Wet days included {number(performance.wet_measured_departures)} departures with delay records.</li>
+          <li>Dry days included {number(performance.dry_measured_departures)} departures with delay records.</li>
+          <li>{number(performance.unknown_weather_flights)} scheduled flights had no matching precipitation record.</li>
+        </ul>
+      </details>
     </>
   );
 }

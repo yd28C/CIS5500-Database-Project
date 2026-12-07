@@ -1,3 +1,4 @@
+import { location as airportLocation } from "./AirportInput";
 import React from "react";
 import { number } from "./api";
 function Status({ state, children }) {
@@ -18,7 +19,10 @@ function Metric({ label, value, icon, note }) {
   return <div className="metric"><span className="metric-icon">{icon}</span><strong>{value}</strong><span className="metric-label">{label}</span>{note && <small className="metric-note">{note}</small>}</div>;
 }
 function Routes({ state, airports = [], destinationOnly = false }) {
-  const cities = new Map(airports.map((a) => [a.airport_code, a.city]));
+  const cities = new Map(
+    airports.map((airport) => [
+      airport.airport_code,
+      destinationOnly ? airport.city : airportLocation(airport),]));
 
   return (
     <Status state={state}>
@@ -37,17 +41,13 @@ function Routes({ state, airports = [], destinationOnly = false }) {
 
               return (
                 <tr key={`${r.origin_code}-${r.destination_code}`}>
-                  <td className={destinationOnly && destination ? "route-with-city" : undefined}>
+                  <td className="route-with-city">
                     <b>{r.origin_code}</b>
-                    <span className="route-dash"> → </span>
-                    <b>{r.destination_code}</b>
-
-                    {destinationOnly && destination && <span className="route-city"> ({destination})</span>}
-                    {!destinationOnly && (origin || destination) && (
-                      <small className="route-cities">
-                        {origin || r.origin_code} → {destination || r.destination_code}
-                      </small>
-                    )}
+                    {!destinationOnly && origin && (
+                      <span className="route-city"> ({origin})</span>)}
+                      <span className="route-dash"> → </span>
+                      <b>{r.destination_code}</b>
+                      {destination && <span className="route-city"> ({destination})</span>}
                   </td>
                   <td className="right">{number(r.number_of_flights)}</td>
                 </tr>
