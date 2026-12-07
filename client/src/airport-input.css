@@ -1,0 +1,17 @@
+.airport-input { position: relative; min-width: 0; }
+.airport-input label { margin-bottom: 8px; }
+.airport-popup { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; width: max-content; min-width: 100%; max-width: min(320px, 85vw); background: white; border: 1px solid #dce6ef; border-radius: 7px; box-shadow: 0 6px 18px #233b5c22; }
+.airport-input:nth-child(3) .airport-popup { left: auto; right: 0; }
+.airport-popup ul { list-style: none; padding: 0; margin: 0; max-height: 210px; overflow-y: auto; }
+.airport-popup li, .airport-popup p { margin: 0; padding: 9px 12px; font-size: 14px; }
+.airport-popup li { cursor: pointer; }
+.airport-popup li:hover, .airport-popup [aria-selected="true"] { background: #edf5ff; }
+.selector-row > .airport-input {flex: 1; min-width: 0;}
+
+@media (max-width: 850px) {
+  .search-grid > label:last-of-type { grid-column: 1 / 3; }
+}
+
+@media (max-width: 560px) {
+  .search-grid > label:last-of-type { grid-column: 1 / -1; }
+}
