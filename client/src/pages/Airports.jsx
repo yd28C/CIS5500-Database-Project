@@ -4,13 +4,19 @@ import { Status, Card, Title, Metric, Routes } from "../components";
 import AirportInput from "../AirportInput";
 import AirportWeather from "../AirportWeather";
 const AirportRouteMap = React.lazy(() => import("./AirportRouteMap"));
+// Q8 returns one row per destination. This includes every possible three-letter code.
+const allDestinationLimit = 26 ** 3;
 
 function Airports({ airports }) {
   const [code, setCode] = useState("PHL");
   const year = "2025";
   const [selected, setSelected] = useState(null);
   const base = selected ? `/airports/${selected.code}` : null;
-  const summary = useData(base ? `${base}/overview?year=${selected.year}` : null), routes = useData(base ? `${base}/top-routes?limit=5&year=${selected.year}` : null), efficiency = useData(base ? `${base}/efficiency?year=${selected.year}` : null), weather = useData(base ? `${base}/weather-reliability?year=${selected.year}` : null);
+  const summary = useData(base ? `${base}/overview?year=${selected.year}` : null);
+  const routes = useData(base ? `${base}/top-routes?limit=${allDestinationLimit}&year=${selected.year}` : null);
+  const efficiency = useData(base ? `${base}/efficiency?year=${selected.year}` : null);
+  const weather = useData(base ? `${base}/weather-reliability?year=${selected.year}` : null);
+  const outboundRoutes = routes.data?.filter((row) => row.origin_code === selected?.code) ?? [];
   const s = summary.data, e = efficiency.data;
    return (
     <><Title title="Explore airports" description="Get to know airport traffic, connectivity, and seasonal weather."/>
@@ -81,7 +87,7 @@ function Airports({ airports }) {
                 </div>
                 <span className="pill">TOP 5</span>
               </div>
-              <Routes state={routes} airports={airports.data ?? []} destinationOnly />
+              <Routes state={{ ...routes, data: outboundRoutes.slice(0, 5) }} airports={airports.data ?? []} destinationOnly />
             </Card>
 
             <Card>
@@ -153,25 +159,20 @@ function Airports({ airports }) {
             </Card>
           </div>
 
-          {routes.data?.some((row) => row.origin_code === selected.code) && (
-  <Card>
-    <div className="section-heading">
-      <div>
-        <h2>Busiest routes from {selected.code}</h2>
-        <p>Select a destination on the map to see its flight count.</p>
-      </div>
-    </div>
-
-    <React.Suspense fallback={<p className="caption">Loading map…</p>}>
-      <AirportRouteMap
-        key={selected.code}
-        origin={selected.code}
-        routes={routes.data}
-        airports={airports.data || []}
-      />
-    </React.Suspense>
-  </Card>
-)}
+          {outboundRoutes.length > 0 && (
+            <Card>
+              <div className="section-heading">
+                <div>
+                  <h2>Nonstop destinations from {selected.code}</h2>
+                  <p>Select a destination to see its scheduled departures in {selected.year}.</p>
+                </div>
+                <span className="pill">{outboundRoutes.length} {outboundRoutes.length === 1 ? "destination" : "destinations"}</span>
+              </div>
+              <React.Suspense fallback={<p className="caption">Loading map…</p>}>
+                <AirportRouteMap key={selected.code} origin={selected.code} routes={outboundRoutes} airports={airports.data ?? []} />
+              </React.Suspense>
+            </Card>
+          )}
 
           <Card>
             <div className="section-heading">
