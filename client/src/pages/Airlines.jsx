@@ -256,10 +256,11 @@ export default function Airlines({ airlines, airports }) {
                 <ReliabilityPerformance performance={performance} />
               </Status>
             </Card>
-
+            
             <Card>
               <h2>Departure delays by precipitation</h2>
               <Status state={reliability}>
+                <p className="caption">All departure airports · Full year 2025</p>
                 <DepartureWeather performance={performance} />
               </Status>
             </Card>
