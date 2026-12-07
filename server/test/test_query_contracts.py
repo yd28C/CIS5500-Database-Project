@@ -1,6 +1,7 @@
 """Response shapes, rate definitions and input validation on the project dataset."""
 import unittest
 from decimal import Decimal
+from urllib.parse import quote
 
 from airport_api import get, rounded
 
@@ -35,6 +36,24 @@ class QueryContracts(unittest.TestCase):
         self.assertEqual(reliability["scheduled_in_delay_rate"], expected_rate)
         for endpoint in ("summary", "reliability"):
             self.assertEqual(get(f"/airlines/ZZZ/{endpoint}")[0], 404)
+
+    def test_airline_code_validation(self):
+        for endpoint in ("summary", "reliability", "top-routes"):
+            for code in ("A", "AAAA", "A!", "A A", " AA", "AA ", "A/", "航空"):
+                with self.subTest(endpoint=endpoint, code=code):
+                    status, body = get(f"/airlines/{quote(code, safe='')}/{endpoint}")
+                    self.assertEqual(status, 400)
+                    self.assertEqual(body, {"error": "airlineCode must contain 2 or 3 letters or digits"})
+            for code in ("AA", "3M"):
+                with self.subTest(endpoint=endpoint, code=code):
+                    self.assertEqual(
+                        self.success(f"/airlines/{code.lower()}/{endpoint}"),
+                        self.success(f"/airlines/{code}/{endpoint}"),
+                    )
+            status, body = get(f"/airlines/ZZZ/{endpoint}")
+            self.assertEqual(status, 200 if endpoint == "top-routes" else 404)
+            if endpoint == "top-routes":
+                self.assertEqual(body, [])
 
     def test_rankings_and_lists(self):
         for path in ("/airlines/AA/top-routes", "/airports/PHL/top-routes"):

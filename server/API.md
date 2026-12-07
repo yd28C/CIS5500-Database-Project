@@ -61,6 +61,8 @@ Response: an array of `{ booking_window: string, avg_price: number, total_quotes
 
 ## Airlines
 
+All three airline endpoints accept a case-insensitive `airlineCode` containing 2 or 3 ASCII letters or digits (for example, `AA`, `B6`, or `3M`). Codes are normalized to uppercase. Invalid formats, including spaces and punctuation, return 400 with `{"error":"airlineCode must contain 2 or 3 letters or digits"}`. A valid but unknown code returns 404 for summary/reliability and an empty array for top-routes.
+
 ### Q4: GET /airlines/:airlineCode/summary
 
 Returns the airline’s historical itinerary network size and average nonstop ticket price from 2022 quotes.
