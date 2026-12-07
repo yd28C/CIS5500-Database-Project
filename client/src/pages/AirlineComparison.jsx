@@ -7,6 +7,7 @@ function ComparisonTable({ primary, secondary, reliability }) {
 
   const rows = [
     ["On-time arrival rate", "on_time_rate", pct],
+    ["Arrival delay rate (15+ min)", "scheduled_in_delay_rate", pct],
     ["Cancellation rate", "cancellation_rate", pct],
     [
       "Average positive arrival delay",
@@ -20,6 +21,9 @@ function ComparisonTable({ primary, secondary, reliability }) {
       <Status state={other}>
         {reliability.data?.total_flights > 0 && other.data?.total_flights > 0 ? (
           <table aria-label={`2025 reliability for ${primary} and ${secondary}`}>
+            <caption className="comparison-caption">
+              Bold values indicate better performance.
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Metric</th>
@@ -36,13 +40,33 @@ function ComparisonTable({ primary, secondary, reliability }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map(([label, field, format]) => (
-                <tr key={field}>
-                  <th scope="row">{label}</th>
-                  <td className="right">{format(reliability.data[field])}</td>
-                  <td className="right">{format(other.data[field])}</td>
-                </tr>
-              ))}
+              {rows.map(([label, field, format]) => {
+                const first = reliability.data[field];
+                const second = other.data[field];
+                const firstText = format(first);
+                const secondText = format(second);
+
+                let better = null;
+                if (first != null && second != null && firstText !== secondText) {
+                  const higherIsBetter = field === "on_time_rate";
+                  const firstIsBetter = higherIsBetter
+                  ? Number(first) > Number(second)
+                  : Number(first) < Number(second);
+                  
+                  better = firstIsBetter ? "first" : "second";
+                }
+                  
+                return (
+                  <tr key={field}>
+                    <th scope="row">{label}</th>
+                    <td className="right">
+                      {better === "first" ? <strong>{firstText}</strong> : firstText}
+                      </td>
+                      <td className="right">
+                        {better === "second" ? <strong>{secondText}</strong> : secondText}
+                        </td>
+                  </tr>);
+                })}
             </tbody>
           </table>
         ) : (

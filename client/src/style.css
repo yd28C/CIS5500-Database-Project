@@ -114,3 +114,15 @@
   text-transform: none;
   letter-spacing: normal;
 }
+
+.airline-comparison td strong {
+  color: #194b91;
+  font-weight: 700;
+}
+
+.airline-comparison .comparison-caption {
+  text-align: left;
+  padding-bottom: 8px;
+  color: #536981;
+  font-size: 0.875rem;
+}
