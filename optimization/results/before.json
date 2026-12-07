@@ -1,0 +1,122 @@
+[
+  {
+    "id": "q1",
+    "input": "PHL→LAX, 2025-05-15, any ticket",
+    "rows": 7,
+    "first_ms": 14656,
+    "median_ms": 14608,
+    "all_ms": [
+      14656,
+      14608,
+      14461
+    ]
+  },
+  {
+    "id": "q2",
+    "input": "PHL→LAX",
+    "rows": 3,
+    "first_ms": 4353,
+    "median_ms": 4481,
+    "all_ms": [
+      4353,
+      4487,
+      4481
+    ]
+  },
+  {
+    "id": "q3",
+    "input": "(no input; all 2022 nonstop quotes)",
+    "rows": 5,
+    "first_ms": 34902,
+    "median_ms": 35968,
+    "all_ms": [
+      34902,
+      35968,
+      36324
+    ]
+  },
+  {
+    "id": "q4",
+    "input": "airline AA",
+    "rows": 1,
+    "first_ms": 15103,
+    "median_ms": 15212,
+    "all_ms": [
+      15103,
+      15212,
+      15272
+    ]
+  },
+  {
+    "id": "q5",
+    "input": "airline AA, limit 5",
+    "rows": 5,
+    "first_ms": 4742,
+    "median_ms": 4812,
+    "all_ms": [
+      4742,
+      4950,
+      4812
+    ]
+  },
+  {
+    "id": "q6",
+    "input": "airline AA",
+    "rows": 1,
+    "first_ms": 3482,
+    "median_ms": 3215,
+    "all_ms": [
+      3482,
+      2994,
+      3215
+    ]
+  },
+  {
+    "id": "q7",
+    "input": "airport PHL, 2025",
+    "rows": 1,
+    "first_ms": 4296,
+    "median_ms": 4379,
+    "all_ms": [
+      4296,
+      4379,
+      4436
+    ]
+  },
+  {
+    "id": "q8",
+    "input": "airport PHL, limit 5, 2025",
+    "rows": 5,
+    "first_ms": 4248,
+    "median_ms": 4238,
+    "all_ms": [
+      4248,
+      4238,
+      4223
+    ]
+  },
+  {
+    "id": "q9",
+    "input": "airport PHL, 2025",
+    "rows": 1,
+    "first_ms": 8221,
+    "median_ms": 8200,
+    "all_ms": [
+      8221,
+      8200,
+      8031
+    ]
+  },
+  {
+    "id": "q10",
+    "input": "airport PHL, 2025",
+    "rows": 12,
+    "first_ms": 4014,
+    "median_ms": 4006,
+    "all_ms": [
+      4014,
+      4006,
+      3968
+    ]
+  }
+]

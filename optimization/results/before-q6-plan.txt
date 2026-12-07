@@ -1,0 +1,85 @@
+Nested Loop  (cost=432432.29..432433.69 rows=1 width=498) (actual time=6087.874..6087.919 rows=1.00 loops=1)
+  Buffers: shared hit=6184 read=23857, temp read=20557 written=16411
+  I/O Timings: shared read=2352.556, temp read=379.681 write=295.601
+  CTE operations
+    ->  Bitmap Heap Scan on flight_operation  (cost=29830.16..197993.45 rows=933674 width=27) (actual time=1783.701..2768.528 rows=973653.00 loops=1)
+          Recheck Cond: ((flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date) AND ((airline_code)::text = 'AA'::text))
+          Heap Blocks: exact=11962
+          Buffers: shared hit=6183 read=11685
+          I/O Timings: shared read=2202.614
+          ->  Bitmap Index Scan on flight_operation_flight_date_airline_code_flight_number_ori_key  (cost=0.00..29596.74 rows=933674 width=0) (actual time=1777.644..1777.644 rows=973653.00 loops=1)
+                Index Cond: ((flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date) AND ((airline_code)::text = 'AA'::text))
+                Index Searches: 365
+                Buffers: shared hit=595 read=5311
+                I/O Timings: shared read=1640.789
+  ->  Nested Loop  (cost=144234.63..144235.98 rows=1 width=394) (actual time=5423.543..5423.579 rows=1.00 loops=1)
+        Buffers: shared hit=6184 read=22970, temp read=16411 written=16411
+        I/O Timings: shared read=2326.305, temp read=338.056 write=295.601
+        ->  Nested Loop  (cost=37346.96..37348.29 rows=1 width=354) (actual time=3460.522..3460.550 rows=1.00 loops=1)
+              Buffers: shared hit=6184 read=11685, temp written=4145
+              I/O Timings: shared read=2202.614, temp write=78.514
+              ->  Seq Scan on airline a  (cost=0.00..1.26 rows=1 width=218) (actual time=0.027..0.054 rows=1.00 loops=1)
+                    Filter: ((airline_code)::text = 'AA'::text)
+                    Rows Removed by Filter: 20
+                    Buffers: shared hit=1
+              ->  Aggregate  (cost=37346.96..37347.02 rows=1 width=136) (actual time=3459.593..3459.594 rows=1.00 loops=1)
+                    Buffers: shared hit=6183 read=11685, temp written=4145
+                    I/O Timings: shared read=2202.614, temp write=78.514
+                    ->  CTE Scan on operations  (cost=0.00..18673.48 rows=933674 width=13) (actual time=1784.447..3241.717 rows=973653.00 loops=1)
+                          Storage: Disk  Maximum Storage: 33166kB
+                          Buffers: shared hit=6183 read=11685, temp written=4145
+                          I/O Timings: shared read=2202.614, temp write=78.514
+        ->  Aggregate  (cost=106887.67..106887.68 rows=1 width=40) (actual time=1961.384..1961.390 rows=1.00 loops=1)
+              Buffers: shared read=11285, temp read=16411 written=12266
+              I/O Timings: shared read=123.691, temp read=338.056 write=217.088
+              ->  Hash Join  (cost=56305.36..95216.74 rows=933674 width=20) (actual time=813.204..1929.255 rows=244989.00 loops=1)
+                    Hash Cond: (o.operation_id = df.operation_id)
+                    Buffers: shared read=11285, temp read=16411 written=12266
+                    I/O Timings: shared read=123.691, temp read=338.056 write=217.088
+                    ->  CTE Scan on operations o  (cost=0.00..18673.48 rows=933674 width=8) (actual time=0.745..156.400 rows=973653.00 loops=1)
+                          Storage: Disk  Maximum Storage: 33166kB
+                          Buffers: temp read=4146 written=1
+                          I/O Timings: temp read=35.307 write=0.048
+                    ->  Hash  (cost=26631.38..26631.38 rows=1534638 width=28) (actual time=800.419..800.420 rows=1534638.00 loops=1)
+                          Buckets: 131072  Batches: 16  Memory Usage: 7038kB
+                          Buffers: shared read=11285, temp written=9123
+                          I/O Timings: shared read=123.691, temp write=151.612
+                          ->  Seq Scan on delayed_flight df  (cost=0.00..26631.38 rows=1534638 width=28) (actual time=15.731..346.829 rows=1534638.00 loops=1)
+                                Buffers: shared read=11285
+                                I/O Timings: shared read=123.691
+  ->  Aggregate  (cost=90204.21..90204.25 rows=1 width=104) (actual time=662.460..662.463 rows=1.00 loops=1)
+        Buffers: shared read=887, temp read=4146
+        I/O Timings: shared read=26.251, temp read=41.626
+        ->  Hash Left Join  (cost=3531.49..55191.44 rows=933674 width=8) (actual time=65.102..504.536 rows=973653.00 loops=1)
+              Hash Cond: ((o_1.origin_code = s.airport_code) AND (o_1.flight_date = w.observation_date))
+              Buffers: shared read=887, temp read=4146
+              I/O Timings: shared read=26.251, temp read=41.626
+              ->  CTE Scan on operations o_1  (cost=0.00..18673.48 rows=933674 width=24) (actual time=2.034..140.927 rows=973653.00 loops=1)
+                    Storage: Disk  Maximum Storage: 33166kB
+                    Buffers: temp read=4146
+                    I/O Timings: temp read=41.626
+              ->  Hash  (cost=3356.08..3356.08 rows=11694 width=24) (actual time=62.427..62.430 rows=11672.00 loops=1)
+                    Buckets: 16384  Batches: 1  Memory Usage: 630kB
+                    Buffers: shared read=887
+                    I/O Timings: shared read=26.251
+                    ->  Hash Join  (cost=31.83..3356.08 rows=11694 width=24) (actual time=16.239..58.139 rows=11672.00 loops=1)
+                          Hash Cond: ((w.station_id)::text = (s.station_id)::text)
+                          Buffers: shared read=887
+                          I/O Timings: shared read=26.251
+                          ->  Seq Scan on weather_observation w  (cost=0.00..3293.42 rows=11694 width=20) (actual time=12.955..51.959 rows=11672.00 loops=1)
+                                Filter: ((raw_value >= 0) AND (observation_date >= '2025-01-01'::date) AND (observation_date < '2026-01-01'::date) AND ((element_code)::text = 'PRCP'::text))
+                                Rows Removed by Filter: 108699
+                                Buffers: shared read=886
+                                I/O Timings: shared read=25.499
+                          ->  Hash  (cost=19.70..19.70 rows=970 width=56) (actual time=2.067..2.068 rows=32.00 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                Buffers: shared read=1
+                                I/O Timings: shared read=0.752
+                                ->  Seq Scan on weather_station s  (cost=0.00..19.70 rows=970 width=56) (actual time=2.053..2.055 rows=32.00 loops=1)
+                                      Buffers: shared read=1
+                                      I/O Timings: shared read=0.752
+Planning:
+  Buffers: shared hit=144 read=14
+  I/O Timings: shared read=7.983
+Planning Time: 61.392 ms
+Execution Time: 6106.059 ms

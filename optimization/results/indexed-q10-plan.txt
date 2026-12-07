@@ -1,0 +1,102 @@
+Merge Left Join  (cost=97907.28..97910.04 rows=22 width=376) (actual time=123.914..176.707 rows=12.00 loops=1)
+  Merge Cond: ((generate_series(1, 12)) = f.month)
+  Buffers: shared hit=12917 read=54
+  I/O Timings: shared read=21.422
+  ->  Merge Left Join  (cost=1795.27..1795.68 rows=12 width=208) (actual time=31.046..31.066 rows=12.00 loops=1)
+        Merge Cond: ((generate_series(1, 12)) = w.month)
+        Buffers: shared hit=8 read=54
+        I/O Timings: shared read=21.422
+        ->  Sort  (cost=16.37..16.40 rows=12 width=48) (actual time=3.980..3.986 rows=12.00 loops=1)
+              Sort Key: (generate_series(1, 12))
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=3 read=2
+              I/O Timings: shared read=1.911
+              ->  Nested Loop  (cost=0.15..16.15 rows=12 width=48) (actual time=2.631..2.651 rows=12.00 loops=1)
+                    Buffers: shared hit=3 read=2
+                    I/O Timings: shared read=1.911
+                    ->  Nested Loop Left Join  (cost=0.15..15.95 rows=1 width=44) (actual time=2.623..2.639 rows=1.00 loops=1)
+                          Buffers: shared hit=3 read=2
+                          I/O Timings: shared read=1.911
+                          ->  Seq Scan on airport a  (cost=0.00..7.78 rows=1 width=4) (actual time=0.053..0.068 rows=1.00 loops=1)
+                                Filter: (airport_code = 'PHL'::bpchar)
+                                Rows Removed by Filter: 381
+                                Buffers: shared hit=3
+                          ->  Index Scan using weather_station_airport_code_key on weather_station s  (cost=0.15..8.17 rows=1 width=56) (actual time=2.564..2.565 rows=1.00 loops=1)
+                                Index Cond: (airport_code = 'PHL'::bpchar)
+                                Index Searches: 1
+                                Buffers: shared read=2
+                                I/O Timings: shared read=1.911
+                    ->  ProjectSet  (cost=0.00..0.08 rows=12 width=4) (actual time=0.004..0.007 rows=12.00 loops=1)
+                          ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1.00 loops=1)
+        ->  Sort  (cost=1778.90..1779.02 rows=46 width=164) (actual time=27.059..27.064 rows=12.00 loops=1)
+              Sort Key: w.month
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=5 read=52
+              I/O Timings: shared read=19.511
+              ->  Subquery Scan on w  (cost=1771.42..1777.63 rows=46 width=164) (actual time=25.562..26.410 rows=12.00 loops=1)
+                    Buffers: shared hit=5 read=52
+                    I/O Timings: shared read=19.511
+                    ->  GroupAggregate  (cost=1771.42..1777.17 rows=46 width=196) (actual time=25.560..26.405 rows=12.00 loops=1)
+                          Group Key: (EXTRACT(month FROM wo.observation_date))
+                          Buffers: shared hit=5 read=52
+                          I/O Timings: shared read=19.511
+                          ->  Sort  (cost=1771.42..1771.54 rows=46 width=45) (actual time=25.456..25.546 rows=1460.00 loops=1)
+                                Sort Key: (EXTRACT(month FROM wo.observation_date))
+                                Sort Method: quicksort  Memory: 106kB
+                                Buffers: shared hit=5 read=52
+                                I/O Timings: shared read=19.511
+                                ->  Nested Loop  (cost=793.00..1770.15 rows=46 width=45) (actual time=10.180..23.801 rows=1460.00 loops=1)
+                                      Buffers: shared hit=5 read=52
+                                      I/O Timings: shared read=19.511
+                                      ->  Index Scan using weather_station_airport_code_key on weather_station s_1  (cost=0.15..8.17 rows=1 width=40) (actual time=0.022..0.026 rows=1.00 loops=1)
+                                            Index Cond: (airport_code = 'PHL'::bpchar)
+                                            Index Searches: 1
+                                            Buffers: shared hit=2
+                                      ->  Bitmap Heap Scan on weather_observation wo  (cost=792.85..1747.80 rows=1407 width=25) (actual time=10.148..23.400 rows=1460.00 loops=1)
+                                            Recheck Cond: (((station_id)::text = (s_1.station_id)::text) AND (observation_date >= '2025-01-01'::date) AND (observation_date < '2026-01-01'::date) AND ((element_code)::text = ANY ('{TMAX,TMIN,PRCP,SNOW}'::text[])))
+                                            Heap Blocks: exact=30
+                                            Buffers: shared hit=3 read=52
+                                            I/O Timings: shared read=19.511
+                                            ->  Bitmap Index Scan on weather_observation_pkey  (cost=0.00..792.50 rows=1407 width=0) (actual time=8.909..8.909 rows=1460.00 loops=1)
+                                                  Index Cond: (((station_id)::text = (s_1.station_id)::text) AND (observation_date >= '2025-01-01'::date) AND (observation_date < '2026-01-01'::date) AND ((element_code)::text = ANY ('{TMAX,TMIN,PRCP,SNOW}'::text[])))
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=3 read=22
+                                                  I/O Timings: shared read=6.254
+  ->  Sort  (cost=96112.01..96112.92 rows=365 width=164) (actual time=91.939..144.696 rows=12.00 loops=1)
+        Sort Key: f.month
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=12909
+        ->  Subquery Scan on f  (cost=95954.48..96096.48 rows=365 width=164) (actual time=90.669..143.458 rows=12.00 loops=1)
+              Buffers: shared hit=12909
+              ->  Finalize GroupAggregate  (cost=95954.48..96092.83 rows=365 width=196) (actual time=90.668..143.452 rows=12.00 loops=1)
+                    Group Key: (EXTRACT(month FROM flight_operation.flight_date))
+                    Buffers: shared hit=12909
+                    ->  Gather Merge  (cost=95954.48..96056.51 rows=876 width=76) (actual time=90.035..142.794 rows=12.00 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=12909
+                          ->  Sort  (cost=94954.46..94955.37 rows=365 width=76) (actual time=27.180..27.182 rows=4.00 loops=3)
+                                Sort Key: (EXTRACT(month FROM flight_operation.flight_date))
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=12909
+                                Worker 0:  Sort Method: quicksort  Memory: 25kB
+                                Worker 1:  Sort Method: quicksort  Memory: 25kB
+                                ->  Partial HashAggregate  (cost=94934.36..94938.93 rows=365 width=76) (actual time=26.310..26.313 rows=4.00 loops=3)
+                                      Group Key: EXTRACT(month FROM flight_operation.flight_date)
+                                      Batches: 1  Memory Usage: 48kB
+                                      Buffers: shared hit=12895
+                                      Worker 0:  Batches: 1  Memory Usage: 48kB
+                                      Worker 1:  Batches: 1  Memory Usage: 48kB
+                                      ->  Parallel Bitmap Heap Scan on flight_operation  (cost=2775.88..94080.56 rows=42690 width=42) (actual time=2.798..17.330 rows=32506.33 loops=3)
+                                            Recheck Cond: ((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                                            Heap Blocks: exact=12682
+                                            Buffers: shared hit=12895
+                                            ->  Bitmap Index Scan on idx_fo_route_date  (cost=0.00..2750.26 rows=102457 width=0) (actual time=5.656..5.656 rows=97519.00 loops=1)
+                                                  Index Cond: ((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=173
+Planning:
+  Buffers: shared hit=13 read=4
+  I/O Timings: shared read=2.775
+Planning Time: 12.579 ms
+Execution Time: 190.294 ms

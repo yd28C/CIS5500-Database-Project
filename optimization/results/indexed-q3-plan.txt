@@ -1,0 +1,50 @@
+Sort  (cost=754861.59..754954.35 rows=37107 width=76) (actual time=36765.434..36840.824 rows=5.00 loops=1)
+  Sort Key: (min((i.flight_date - f.search_date)))
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1610 read=233304, temp read=176722 written=176796
+  I/O Timings: shared read=59908.538, temp read=4415.632 write=3063.844
+  ->  Finalize GroupAggregate  (cost=738519.02..752045.28 rows=37107 width=76) (actual time=36765.402..36840.811 rows=5.00 loops=1)
+        Group Key: (CASE WHEN (((i.flight_date - f.search_date) >= 1) AND ((i.flight_date - f.search_date) <= 3)) THEN '1-3 days'::text WHEN (((i.flight_date - f.search_date) >= 4) AND ((i.flight_date - f.search_date) <= 7)) THEN '4-7 days'::text WHEN (((i.flight_date - f.search_date) >= 8) AND ((i.flight_date - f.search_date) <= 14)) THEN '8-14 days'::text WHEN (((i.flight_date - f.search_date) >= 15) AND ((i.flight_date - f.search_date) <= 30)) THEN '15-30 days'::text ELSE '30+ days'::text END)
+        Buffers: shared hit=1610 read=233304, temp read=176722 written=176796
+        I/O Timings: shared read=59908.538, temp read=4415.632 write=3063.844
+        ->  Gather Merge  (cost=738519.02..748891.18 rows=89057 width=76) (actual time=36762.873..36838.270 rows=15.00 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=1610 read=233304, temp read=176722 written=176796
+              I/O Timings: shared read=59908.538, temp read=4415.632 write=3063.844
+              ->  Sort  (cost=737519.00..737611.77 rows=37107 width=76) (actual time=36729.693..36730.726 rows=5.00 loops=3)
+                    Sort Key: (CASE WHEN (((i.flight_date - f.search_date) >= 1) AND ((i.flight_date - f.search_date) <= 3)) THEN '1-3 days'::text WHEN (((i.flight_date - f.search_date) >= 4) AND ((i.flight_date - f.search_date) <= 7)) THEN '4-7 days'::text WHEN (((i.flight_date - f.search_date) >= 8) AND ((i.flight_date - f.search_date) <= 14)) THEN '8-14 days'::text WHEN (((i.flight_date - f.search_date) >= 15) AND ((i.flight_date - f.search_date) <= 30)) THEN '15-30 days'::text ELSE '30+ days'::text END)
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=1610 read=233304, temp read=176722 written=176796
+                    I/O Timings: shared read=59908.538, temp read=4415.632 write=3063.844
+                    Worker 0:  Sort Method: quicksort  Memory: 25kB
+                    Worker 1:  Sort Method: quicksort  Memory: 25kB
+                    ->  Partial HashAggregate  (cost=714798.13..734702.69 rows=37107 width=76) (actual time=36714.088..36714.567 rows=5.00 loops=3)
+                          Group Key: CASE WHEN (((i.flight_date - f.search_date) >= 1) AND ((i.flight_date - f.search_date) <= 3)) THEN '1-3 days'::text WHEN (((i.flight_date - f.search_date) >= 4) AND ((i.flight_date - f.search_date) <= 7)) THEN '4-7 days'::text WHEN (((i.flight_date - f.search_date) >= 8) AND ((i.flight_date - f.search_date) <= 14)) THEN '8-14 days'::text WHEN (((i.flight_date - f.search_date) >= 15) AND ((i.flight_date - f.search_date) <= 30)) THEN '15-30 days'::text ELSE '30+ days'::text END
+                          Planned Partitions: 4  Batches: 1  Memory Usage: 545kB
+                          Buffers: shared hit=1594 read=233304, temp read=176722 written=176796
+                          I/O Timings: shared read=59908.538, temp read=4415.632 write=3063.844
+                          Worker 0:  Batches: 1  Memory Usage: 545kB
+                          Worker 1:  Batches: 1  Memory Usage: 545kB
+                          ->  Parallel Hash Join  (cost=15635.89..609772.90 rows=1021522 width=46) (actual time=24398.957..33652.246 rows=7355600.33 loops=3)
+                                Hash Cond: ((f.leg_id)::text = (i.leg_id)::text)
+                                Join Filter: ((i.flight_date >= f.search_date) AND ((i.flight_date - f.search_date) >= 1))
+                                Buffers: shared hit=1594 read=233304, temp read=176722 written=176796
+                                I/O Timings: shared read=59908.538, temp read=4415.632 write=3063.844
+                                ->  Parallel Seq Scan on fare_quote f  (cost=0.00..365410.62 rows=9193703 width=43) (actual time=4.706..21263.981 rows=7355600.33 loops=3)
+                                      Filter: ((search_date >= '2022-01-01'::date) AND (search_date < '2023-01-01'::date))
+                                      Buffers: shared hit=23 read=227470
+                                      I/O Timings: shared read=59325.498
+                                ->  Parallel Hash  (cost=10120.06..10120.06 rows=271506 width=37) (actual time=346.720..346.721 rows=217205.00 loops=3)
+                                      Buckets: 131072  Batches: 8  Memory Usage: 6816kB
+                                      Buffers: shared hit=1571 read=5834, temp written=4020
+                                      I/O Timings: shared read=583.040, temp write=75.070
+                                      ->  Parallel Seq Scan on itinerary i  (cost=0.00..10120.06 rows=271506 width=37) (actual time=0.954..249.876 rows=217205.00 loops=3)
+                                            Filter: is_nonstop
+                                            Buffers: shared hit=1571 read=5834
+                                            I/O Timings: shared read=583.040
+Planning:
+  Buffers: shared hit=83 read=5
+  I/O Timings: shared read=3.965
+Planning Time: 4.611 ms
+Execution Time: 36842.745 ms

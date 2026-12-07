@@ -1,0 +1,142 @@
+[
+  {
+    "id": "q1",
+    "input": "PHL→LAX, 2025-05-15, any ticket",
+    "rows": 7,
+    "first_ms": 411,
+    "median_ms": 403,
+    "all_ms": [
+      411,
+      417,
+      403,
+      353,
+      382
+    ]
+  },
+  {
+    "id": "q2",
+    "input": "PHL→LAX",
+    "rows": 3,
+    "first_ms": 15,
+    "median_ms": 15,
+    "all_ms": [
+      15,
+      15,
+      15,
+      15,
+      14
+    ]
+  },
+  {
+    "id": "q3",
+    "input": "(no input; all 2022 nonstop quotes)",
+    "rows": 5,
+    "first_ms": 11,
+    "median_ms": 11,
+    "all_ms": [
+      11,
+      11,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "id": "q4",
+    "input": "airline AA",
+    "rows": 1,
+    "first_ms": 1292,
+    "median_ms": 1212,
+    "all_ms": [
+      1292,
+      1250,
+      1212,
+      1212,
+      1138
+    ]
+  },
+  {
+    "id": "q5",
+    "input": "airline AA, limit 5",
+    "rows": 5,
+    "first_ms": 382,
+    "median_ms": 325,
+    "all_ms": [
+      382,
+      334,
+      310,
+      325,
+      315
+    ]
+  },
+  {
+    "id": "q6",
+    "input": "airline AA",
+    "rows": 1,
+    "first_ms": 3741,
+    "median_ms": 2975,
+    "all_ms": [
+      3741,
+      2395,
+      2937,
+      3225,
+      2975
+    ]
+  },
+  {
+    "id": "q7",
+    "input": "airport PHL, 2025",
+    "rows": 1,
+    "first_ms": 4538,
+    "median_ms": 658,
+    "all_ms": [
+      4538,
+      3870,
+      536,
+      634,
+      658
+    ]
+  },
+  {
+    "id": "q8",
+    "input": "airport PHL, limit 5, 2025",
+    "rows": 5,
+    "first_ms": 48,
+    "median_ms": 30,
+    "all_ms": [
+      48,
+      30,
+      34,
+      30,
+      25
+    ]
+  },
+  {
+    "id": "q9",
+    "input": "airport PHL, 2025",
+    "rows": 1,
+    "first_ms": 147,
+    "median_ms": 151,
+    "all_ms": [
+      147,
+      151,
+      119,
+      222,
+      224
+    ]
+  },
+  {
+    "id": "q10",
+    "input": "airport PHL, 2025",
+    "rows": 12,
+    "first_ms": 258,
+    "median_ms": 206,
+    "all_ms": [
+      258,
+      145,
+      127,
+      206,
+      273
+    ]
+  }
+]

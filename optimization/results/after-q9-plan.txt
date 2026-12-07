@@ -1,0 +1,32 @@
+Nested Loop  (cost=190963.96..190971.83 rows=1 width=320) (actual time=136.366..136.385 rows=1.00 loops=1)
+  Buffers: shared hit=27457
+  ->  Aggregate  (cost=96378.08..96378.13 rows=1 width=200) (actual time=77.745..77.746 rows=1.00 loops=1)
+        Buffers: shared hit=12855
+        ->  Bitmap Heap Scan on flight_operation  (cost=2665.80..94251.51 rows=94514 width=14) (actual time=32.433..57.571 rows=97519.00 loops=1)
+              Recheck Cond: ((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+              Heap Blocks: exact=12682
+              Buffers: shared hit=12855
+              ->  Bitmap Index Scan on idx_fo_route_date  (cost=0.00..2642.17 rows=94514 width=0) (actual time=29.895..29.895 rows=97519.00 loops=1)
+                    Index Cond: ((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                    Index Searches: 1
+                    Buffers: shared hit=173
+  ->  Nested Loop  (cost=94585.88..94593.69 rows=1 width=116) (actual time=57.724..57.740 rows=1.00 loops=1)
+        Buffers: shared hit=14602
+        ->  Seq Scan on airport a  (cost=0.00..7.78 rows=1 width=4) (actual time=0.048..0.063 rows=1.00 loops=1)
+              Filter: (airport_code = 'PHL'::bpchar)
+              Rows Removed by Filter: 381
+              Buffers: shared hit=3
+        ->  Aggregate  (cost=94585.88..94585.90 rows=1 width=112) (actual time=57.670..57.671 rows=1.00 loops=1)
+              Buffers: shared hit=14599
+              ->  Bitmap Heap Scan on flight_operation flight_operation_1  (cost=1584.26..93378.20 rows=96614 width=8) (actual time=9.819..39.428 rows=97510.00 loops=1)
+                    Recheck Cond: ((destination_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                    Heap Blocks: exact=14512
+                    Buffers: shared hit=14599
+                    ->  Bitmap Index Scan on idx_fo_dest_date  (cost=0.00..1560.11 rows=96614 width=0) (actual time=6.971..6.971 rows=97510.00 loops=1)
+                          Index Cond: ((destination_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                          Index Searches: 1
+                          Buffers: shared hit=87
+Planning:
+  Buffers: shared hit=16
+Planning Time: 17.197 ms
+Execution Time: 136.503 ms
