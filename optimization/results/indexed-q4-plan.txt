@@ -1,0 +1,80 @@
+Nested Loop  (cost=477458.49..477459.79 rows=1 width=290) (actual time=17426.017..17485.020 rows=1.00 loops=1)
+  Buffers: shared hit=6367 read=231872, temp read=3101 written=3105
+  I/O Timings: shared read=23607.266, temp read=118.932 write=32.015
+  ->  Nested Loop  (cost=35127.40..35128.68 rows=1 width=258) (actual time=2881.777..2881.805 rows=1.00 loops=1)
+        Buffers: shared hit=13 read=1664, temp read=3101 written=3105
+        I/O Timings: shared read=1082.510, temp read=118.932 write=32.015
+        ->  Seq Scan on airline a  (cost=0.00..1.26 rows=1 width=234) (actual time=0.645..0.663 rows=1.00 loops=1)
+              Filter: ((airline_code)::text = 'AA'::text)
+              Rows Removed by Filter: 20
+              Buffers: shared hit=1
+        ->  Aggregate  (cost=35127.40..35127.41 rows=1 width=24) (actual time=2881.124..2881.129 rows=1.00 loops=1)
+              Buffers: shared hit=12 read=1664, temp read=3101 written=3105
+              I/O Timings: shared read=1082.510, temp read=118.932 write=32.015
+              ->  Merge Join  (cost=30605.58..33620.70 rows=200893 width=25) (actual time=1302.206..1371.197 rows=202290.00 loops=1)
+                    Merge Cond: (s.destination_code = ap.airport_code)
+                    Buffers: shared hit=1 read=1664, temp read=1091 written=1093
+                    I/O Timings: shared read=1082.510, temp read=4.573 write=7.287
+                    ->  Sort  (cost=30582.28..31084.51 rows=200893 width=8) (actual time=1297.894..1321.537 rows=202290.00 loops=1)
+                          Sort Key: s.destination_code
+                          Sort Method: external sort  Disk: 4368kB
+                          Buffers: shared hit=1 read=1661, temp read=1091 written=1093
+                          I/O Timings: shared read=1079.078, temp read=4.573 write=7.287
+                          ->  Index Only Scan using idx_segment_airline on segment s  (cost=0.42..10140.05 rows=200893 width=8) (actual time=4.247..1135.962 rows=202290.00 loops=1)
+                                Index Cond: (airline_code = 'AA'::text)
+                                Heap Fetches: 0
+                                Index Searches: 1
+                                Buffers: shared hit=1 read=1661
+                                I/O Timings: shared read=1079.078
+                    ->  Sort  (cost=23.20..24.16 rows=382 width=21) (actual time=4.297..4.339 rows=328.00 loops=1)
+                          Sort Key: ap.airport_code
+                          Sort Method: quicksort  Memory: 39kB
+                          Buffers: shared read=3
+                          I/O Timings: shared read=3.432
+                          ->  Seq Scan on airport ap  (cost=0.00..6.82 rows=382 width=21) (actual time=1.125..3.512 rows=382.00 loops=1)
+                                Buffers: shared read=3
+                                I/O Timings: shared read=3.432
+  ->  Finalize Aggregate  (cost=442331.09..442331.10 rows=1 width=32) (actual time=14544.225..14603.195 rows=1.00 loops=1)
+        Buffers: shared hit=6354 read=230208
+        I/O Timings: shared read=22524.756
+        ->  Gather  (cost=442330.87..442331.08 rows=2 width=32) (actual time=14518.200..14602.479 rows=3.00 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=6354 read=230208
+              I/O Timings: shared read=22524.756
+              ->  Partial Aggregate  (cost=441330.87..441330.88 rows=1 width=32) (actual time=14429.941..14430.441 rows=1.00 loops=3)
+                    Buffers: shared hit=6354 read=230208
+                    I/O Timings: shared read=22524.756
+                    ->  Parallel Hash Join  (cost=22547.78..434244.81 rows=2834420 width=6) (actual time=1445.961..14085.057 rows=2484415.00 loops=3)
+                          Hash Cond: ((f.leg_id)::text = (i.leg_id)::text)
+                          Buffers: shared hit=6354 read=230208
+                          I/O Timings: shared read=22524.756
+                          ->  Parallel Seq Scan on fare_quote f  (cost=0.00..365410.62 rows=9193703 width=39) (actual time=4.599..8270.752 rows=7355600.33 loops=3)
+                                Filter: ((search_date >= '2022-01-01'::date) AND (search_date < '2023-01-01'::date))
+                                Buffers: shared hit=1571 read=225922
+                                I/O Timings: shared read=21135.889
+                          ->  Parallel Hash  (cost=21501.47..21501.47 rows=83705 width=66) (actual time=1440.001..1440.496 rows=67430.00 loops=3)
+                                Buckets: 262144  Batches: 1  Memory Usage: 22720kB
+                                Buffers: shared hit=4783 read=4286
+                                I/O Timings: shared read=1388.867
+                                ->  Parallel Hash Join  (cost=10014.49..21501.47 rows=83705 width=66) (actual time=90.957..1253.525 rows=67430.00 loops=3)
+                                      Hash Cond: ((i.leg_id)::text = (s_1.leg_id)::text)
+                                      Buffers: shared hit=4783 read=4286
+                                      I/O Timings: shared read=1388.867
+                                      ->  Parallel Seq Scan on itinerary i  (cost=0.00..10120.06 rows=271506 width=33) (actual time=1.863..638.040 rows=217205.00 loops=3)
+                                            Filter: is_nonstop
+                                            Buffers: shared hit=3119 read=4286
+                                            I/O Timings: shared read=1388.867
+                                      ->  Parallel Hash  (cost=8968.18..8968.18 rows=83705 width=33) (actual time=88.530..88.531 rows=67430.00 loops=3)
+                                            Buckets: 262144  Batches: 1  Memory Usage: 16384kB
+                                            Buffers: shared hit=1664
+                                            ->  Parallel Index Only Scan using idx_segment_airline on segment s_1  (cost=0.42..8968.18 rows=83705 width=33) (actual time=6.790..29.894 rows=67430.00 loops=3)
+                                                  Index Cond: (airline_code = 'AA'::text)
+                                                  Heap Fetches: 0
+                                                  Index Searches: 1
+                                                  Buffers: shared hit=1664
+Planning:
+  Buffers: shared hit=98 read=3
+  I/O Timings: shared read=2.986
+Planning Time: 20.948 ms
+Execution Time: 17489.830 ms

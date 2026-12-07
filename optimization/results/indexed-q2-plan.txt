@@ -1,0 +1,39 @@
+Sort  (cost=9023.93..9023.99 rows=21 width=346) (actual time=69.241..69.243 rows=3.00 loops=1)
+  Sort Key: (round(((100.0 * (count(*) FILTER (WHERE (fo.arr_delay_min >= 15)))::numeric) / (NULLIF(count(fo.arr_delay_min), 0))::numeric), 2)), a.airline_code
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=61 read=198
+  I/O Timings: shared read=54.967
+  ->  HashAggregate  (cost=9022.37..9023.47 rows=21 width=346) (actual time=69.199..69.205 rows=3.00 loops=1)
+        Group Key: a.airline_code
+        Batches: 1  Memory Usage: 32kB
+        Buffers: shared hit=58 read=198
+        I/O Timings: shared read=54.967
+        ->  Nested Loop  (cost=59.59..8964.82 rows=2558 width=252) (actual time=6.082..68.361 rows=2524.00 loops=1)
+              Buffers: shared hit=58 read=198
+              I/O Timings: shared read=54.967
+              ->  Bitmap Heap Scan on flight_operation fo  (cost=59.44..8900.15 rows=2558 width=21) (actual time=4.813..65.468 rows=2524.00 loops=1)
+                    Recheck Cond: ((origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                    Heap Blocks: exact=244
+                    Buffers: shared hit=53 read=197
+                    I/O Timings: shared read=53.732
+                    ->  Bitmap Index Scan on idx_fo_route_date  (cost=0.00..58.80 rows=2558 width=0) (actual time=4.110..4.110 rows=2524.00 loops=1)
+                          Index Cond: ((origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                          Index Searches: 1
+                          Buffers: shared hit=3 read=3
+                          I/O Timings: shared read=3.953
+              ->  Memoize  (cost=0.15..0.17 rows=1 width=234) (actual time=0.001..0.001 rows=1.00 loops=2524)
+                    Cache Key: fo.airline_code
+                    Cache Mode: logical
+                    Hits: 2521  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                    Buffers: shared hit=5 read=1
+                    I/O Timings: shared read=1.235
+                    ->  Index Scan using airline_pkey on airline a  (cost=0.14..0.16 rows=1 width=234) (actual time=0.427..0.427 rows=1.00 loops=3)
+                          Index Cond: ((airline_code)::text = (fo.airline_code)::text)
+                          Index Searches: 3
+                          Buffers: shared hit=5 read=1
+                          I/O Timings: shared read=1.235
+Planning:
+  Buffers: shared hit=21 read=6
+  I/O Timings: shared read=6.265
+Planning Time: 16.085 ms
+Execution Time: 70.588 ms

@@ -1,0 +1,23 @@
+Limit  (cost=64132.67..64132.69 rows=5 width=16) (actual time=1102.906..1102.912 rows=5.00 loops=1)
+  Buffers: shared hit=7565 read=473
+  I/O Timings: shared read=50.432
+  ->  Sort  (cost=64132.67..64412.36 rows=111874 width=16) (actual time=1102.386..1102.388 rows=5.00 loops=1)
+        Sort Key: (count(*)) DESC, origin_code, destination_code
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=7565 read=473
+        I/O Timings: shared read=50.432
+        ->  HashAggregate  (cost=61155.75..62274.49 rows=111874 width=16) (actual time=1100.184..1100.831 rows=1194.00 loops=1)
+              Group Key: origin_code, destination_code
+              Batches: 1  Memory Usage: 2137kB
+              Buffers: shared hit=7562 read=473
+              I/O Timings: shared read=50.432
+              ->  Index Only Scan using idx_fo_airline_date on flight_operation  (cost=0.56..53865.95 rows=971973 width=8) (actual time=3.247..839.144 rows=973653.00 loops=1)
+                    Index Cond: ((airline_code = 'AA'::text) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                    Heap Fetches: 0
+                    Index Searches: 1
+                    Buffers: shared hit=7562 read=473
+                    I/O Timings: shared read=50.432
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.240 ms
+Execution Time: 1106.863 ms

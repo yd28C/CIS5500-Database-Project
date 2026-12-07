@@ -1,0 +1,12 @@
+Sort  (cost=55.27..57.22 rows=780 width=76) (actual time=1.238..1.239 rows=5.00 loops=1)
+  Sort Key: min_days_before
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared read=1
+  I/O Timings: shared read=1.213
+  ->  Seq Scan on mv_booking_trends  (cost=0.00..17.80 rows=780 width=76) (actual time=1.227..1.229 rows=5.00 loops=1)
+        Buffers: shared read=1
+        I/O Timings: shared read=1.213
+Planning:
+  Buffers: shared hit=13
+Planning Time: 0.122 ms
+Execution Time: 1.261 ms

@@ -1,0 +1,78 @@
+Nested Loop  (cost=486345.85..486347.16 rows=1 width=290) (actual time=15390.408..15449.893 rows=1.00 loops=1)
+  Buffers: shared hit=6063 read=244940, temp read=3101 written=3105
+  I/O Timings: shared read=25166.609, temp read=23.380 write=29.895
+  ->  Nested Loop  (cost=41380.22..41381.50 rows=1 width=258) (actual time=1251.902..1251.914 rows=1.00 loops=1)
+        Buffers: shared hit=16 read=8044, temp read=3101 written=3105
+        I/O Timings: shared read=167.195, temp read=23.380 write=29.895
+        ->  Seq Scan on airline a  (cost=0.00..1.26 rows=1 width=234) (actual time=0.023..0.031 rows=1.00 loops=1)
+              Filter: ((airline_code)::text = 'AA'::text)
+              Rows Removed by Filter: 20
+              Buffers: shared hit=1
+        ->  Aggregate  (cost=41380.22..41380.23 rows=1 width=24) (actual time=1251.872..1251.875 rows=1.00 loops=1)
+              Buffers: shared hit=15 read=8044, temp read=3101 written=3105
+              I/O Timings: shared read=167.195, temp read=23.380 write=29.895
+              ->  Merge Join  (cost=36823.70..39861.95 rows=202435 width=25) (actual time=416.541..481.287 rows=202290.00 loops=1)
+                    Merge Cond: (s.destination_code = ap.airport_code)
+                    Buffers: shared hit=4 read=8044, temp read=1091 written=1093
+                    I/O Timings: shared read=167.195, temp read=8.966 write=8.834
+                    ->  Sort  (cost=36800.40..37306.48 rows=202435 width=8) (actual time=414.984..437.255 rows=202290.00 loops=1)
+                          Sort Key: s.destination_code
+                          Sort Method: external sort  Disk: 4368kB
+                          Buffers: shared hit=1 read=8044, temp read=1091 written=1093
+                          I/O Timings: shared read=167.195, temp read=8.966 write=8.834
+                          ->  Seq Scan on segment s  (cost=0.00..16190.19 rows=202435 width=8) (actual time=1.923..257.092 rows=202290.00 loops=1)
+                                Filter: ((airline_code)::text = 'AA'::text)
+                                Rows Removed by Filter: 449325
+                                Buffers: shared hit=1 read=8044
+                                I/O Timings: shared read=167.195
+                    ->  Sort  (cost=23.20..24.16 rows=382 width=21) (actual time=1.543..1.581 rows=328.00 loops=1)
+                          Sort Key: ap.airport_code
+                          Sort Method: quicksort  Memory: 39kB
+                          Buffers: shared hit=3
+                          ->  Seq Scan on airport ap  (cost=0.00..6.82 rows=382 width=21) (actual time=0.644..1.394 rows=382.00 loops=1)
+                                Buffers: shared hit=3
+  ->  Finalize Aggregate  (cost=444965.63..444965.65 rows=1 width=32) (actual time=14138.496..14197.965 rows=1.00 loops=1)
+        Buffers: shared hit=6047 read=236896
+        I/O Timings: shared read=24999.414
+        ->  Gather  (cost=444965.41..444965.62 rows=2 width=32) (actual time=14118.174..14196.087 rows=3.00 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=6047 read=236896
+              I/O Timings: shared read=24999.414
+              ->  Partial Aggregate  (cost=443965.41..443965.42 rows=1 width=32) (actual time=14086.596..14086.606 rows=1.00 loops=3)
+                    Buffers: shared hit=6047 read=236896
+                    I/O Timings: shared read=24999.414
+                    ->  Parallel Hash Join  (cost=25037.19..436824.97 rows=2856177 width=6) (actual time=670.091..13751.547 rows=2484415.00 loops=3)
+                          Hash Cond: ((f.leg_id)::text = (i.leg_id)::text)
+                          Buffers: shared hit=6047 read=236896
+                          I/O Timings: shared read=24999.414
+                          ->  Parallel Seq Scan on fare_quote f  (cost=0.00..365410.64 rows=9193704 width=39) (actual time=1.137..9073.198 rows=7355600.33 loops=3)
+                                Filter: ((search_date >= '2022-01-01'::date) AND (search_date < '2023-01-01'::date))
+                                Buffers: shared hit=2825 read=224668
+                                I/O Timings: shared read=23880.204
+                          ->  Parallel Hash  (cost=23982.84..23982.84 rows=84348 width=66) (actual time=664.216..664.223 rows=67430.00 loops=3)
+                                Buckets: 262144  Batches: 1  Memory Usage: 22688kB
+                                Buffers: shared hit=3222 read=12228
+                                I/O Timings: shared read=1119.211
+                                ->  Parallel Hash Join  (cost=12493.18..23982.84 rows=84348 width=66) (actual time=279.063..599.635 rows=67430.00 loops=3)
+                                      Hash Cond: ((i.leg_id)::text = (s_1.leg_id)::text)
+                                      Buffers: shared hit=3222 read=12228
+                                      I/O Timings: shared read=1119.211
+                                      ->  Parallel Seq Scan on itinerary i  (cost=0.00..10120.06 rows=271506 width=33) (actual time=3.372..218.938 rows=217205.00 loops=3)
+                                            Filter: is_nonstop
+                                            Buffers: shared hit=3092 read=4313
+                                            I/O Timings: shared read=503.207
+                                      ->  Parallel Hash  (cost=11438.83..11438.83 rows=84348 width=33) (actual time=274.145..274.146 rows=67430.00 loops=3)
+                                            Buckets: 262144  Batches: 1  Memory Usage: 16352kB
+                                            Buffers: shared hit=130 read=7915
+                                            I/O Timings: shared read=616.003
+                                            ->  Parallel Seq Scan on segment s_1  (cost=0.00..11438.83 rows=84348 width=33) (actual time=1.335..238.892 rows=67430.00 loops=3)
+                                                  Filter: ((airline_code)::text = 'AA'::text)
+                                                  Rows Removed by Filter: 149775
+                                                  Buffers: shared hit=130 read=7915
+                                                  I/O Timings: shared read=616.003
+Planning:
+  Buffers: shared hit=82 read=1
+  I/O Timings: shared read=0.415
+Planning Time: 22.021 ms
+Execution Time: 15459.371 ms

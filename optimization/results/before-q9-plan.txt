@@ -1,0 +1,47 @@
+Nested Loop  (cost=277750.48..277758.35 rows=1 width=320) (actual time=8246.680..8309.656 rows=1.00 loops=1)
+  Buffers: shared hit=36624 read=135495
+  I/O Timings: shared read=21595.120
+  ->  Nested Loop  (cost=139072.68..139080.52 rows=1 width=204) (actual time=4054.663..4054.791 rows=1.00 loops=1)
+        Buffers: shared hit=18120 read=67941
+        I/O Timings: shared read=10708.781
+        ->  Seq Scan on airport a  (cost=0.00..7.78 rows=1 width=4) (actual time=0.043..0.064 rows=1.00 loops=1)
+              Filter: (airport_code = 'PHL'::bpchar)
+              Rows Removed by Filter: 381
+              Buffers: shared hit=3
+        ->  Finalize Aggregate  (cost=139072.68..139072.74 rows=1 width=200) (actual time=4054.611..4054.717 rows=1.00 loops=1)
+              Buffers: shared hit=18117 read=67941
+              I/O Timings: shared read=10708.781
+              ->  Gather  (cost=139072.43..139072.64 rows=2 width=80) (actual time=4030.123..4054.599 rows=3.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=18117 read=67941
+                    I/O Timings: shared read=10708.781
+                    ->  Partial Aggregate  (cost=138072.43..138072.44 rows=1 width=80) (actual time=3997.042..3997.044 rows=1.00 loops=3)
+                          Buffers: shared hit=18117 read=67941
+                          I/O Timings: shared read=10708.781
+                          ->  Parallel Seq Scan on flight_operation  (cost=0.00..137118.32 rows=42405 width=14) (actual time=4.237..3989.042 rows=32506.33 loops=3)
+                                Filter: ((flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date) AND (origin_code = 'PHL'::bpchar))
+                                Rows Removed by Filter: 2301367
+                                Buffers: shared hit=18117 read=67941
+                                I/O Timings: shared read=10708.781
+  ->  Finalize Aggregate  (cost=138677.79..138677.82 rows=1 width=112) (actual time=4192.000..4254.843 rows=1.00 loops=1)
+        Buffers: shared hit=18504 read=67554
+        I/O Timings: shared read=10886.339
+        ->  Gather  (cost=138677.56..138677.77 rows=2 width=56) (actual time=4167.237..4254.103 rows=3.00 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=18504 read=67554
+              I/O Timings: shared read=10886.339
+              ->  Partial Aggregate  (cost=137677.56..137677.57 rows=1 width=56) (actual time=4071.935..4071.937 rows=1.00 loops=3)
+                    Buffers: shared hit=18504 read=67554
+                    I/O Timings: shared read=10886.339
+                    ->  Parallel Seq Scan on flight_operation flight_operation_1  (cost=0.00..137118.32 rows=44739 width=8) (actual time=22.736..4066.000 rows=32503.33 loops=3)
+                          Filter: ((flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date) AND (destination_code = 'PHL'::bpchar))
+                          Rows Removed by Filter: 2301370
+                          Buffers: shared hit=18504 read=67554
+                          I/O Timings: shared read=10886.339
+Planning:
+  Buffers: shared hit=19 read=2
+  I/O Timings: shared read=2.100
+Planning Time: 15.531 ms
+Execution Time: 8311.479 ms

@@ -1,0 +1,47 @@
+Nested Loop  (cost=161851.70..161859.50 rows=1 width=129) (actual time=4923.934..5067.244 rows=1.00 loops=1)
+  Buffers: shared hit=310 read=20026
+  I/O Timings: shared read=11895.491
+  ->  Seq Scan on airport a  (cost=0.00..7.78 rows=1 width=21) (actual time=0.046..3.384 rows=1.00 loops=1)
+        Filter: (airport_code = 'PHL'::bpchar)
+        Rows Removed by Filter: 381
+        Buffers: shared hit=3
+  ->  Aggregate  (cost=161851.70..161851.72 rows=1 width=96) (actual time=4922.858..5062.825 rows=1.00 loops=1)
+        Buffers: shared hit=307 read=20026
+        I/O Timings: shared read=11895.491
+        ->  Gather Merge  (cost=134523.55..156631.56 rows=189823 width=15) (actual time=4731.535..4924.985 rows=195029.00 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=307 read=20026
+              I/O Timings: shared read=11895.491
+              ->  Sort  (cost=133523.52..133721.26 rows=79093 width=15) (actual time=4662.292..4669.420 rows=65009.67 loops=3)
+                    Sort Key: flight_operation.airline_code
+                    Sort Method: quicksort  Memory: 3859kB
+                    Buffers: shared hit=307 read=20026
+                    I/O Timings: shared read=11895.491
+                    Worker 0:  Sort Method: quicksort  Memory: 3468kB
+                    Worker 1:  Sort Method: quicksort  Memory: 3816kB
+                    ->  Parallel Bitmap Heap Scan on flight_operation  (cost=4297.19..127088.81 rows=79093 width=15) (actual time=284.141..4449.870 rows=65009.67 loops=3)
+                          Recheck Cond: (((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date)) OR ((destination_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date)))
+                          Heap Blocks: exact=6899
+                          Buffers: shared hit=291 read=20026
+                          I/O Timings: shared read=11895.491
+                          Worker 0:  Heap Blocks: exact=6401
+                          Worker 1:  Heap Blocks: exact=6715
+                          ->  BitmapOr  (cost=4297.19..4297.19 rows=191128 width=0) (actual time=314.471..314.473 rows=0.00 loops=1)
+                                Buffers: shared hit=7 read=255
+                                I/O Timings: shared read=278.684
+                                ->  Bitmap Index Scan on idx_fo_route_date  (cost=0.00..2642.17 rows=94514 width=0) (actual time=259.024..259.024 rows=97519.00 loops=1)
+                                      Index Cond: ((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                                      Index Searches: 1
+                                      Buffers: shared hit=7 read=168
+                                      I/O Timings: shared read=231.880
+                                ->  Bitmap Index Scan on idx_fo_dest_date  (cost=0.00..1560.11 rows=96614 width=0) (actual time=55.445..55.445 rows=97510.00 loops=1)
+                                      Index Cond: ((destination_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                                      Index Searches: 1
+                                      Buffers: shared read=87
+                                      I/O Timings: shared read=46.805
+Planning:
+  Buffers: shared hit=24 read=1
+  I/O Timings: shared read=4.160
+Planning Time: 19.527 ms
+Execution Time: 5079.228 ms

@@ -1,0 +1,22 @@
+Limit  (cost=4068.72..4068.73 rows=5 width=16) (actual time=53.575..53.577 rows=5.00 loops=1)
+  Buffers: shared hit=3920 read=1
+  I/O Timings: shared read=8.103
+  ->  Sort  (cost=4068.72..4069.55 rows=332 width=16) (actual time=53.573..53.574 rows=5.00 loops=1)
+        Sort Key: (count(*)) DESC, destination_code
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=3920 read=1
+        I/O Timings: shared read=8.103
+        ->  GroupAggregate  (cost=0.43..4063.20 rows=332 width=16) (actual time=20.019..50.460 rows=88.00 loops=1)
+              Group Key: destination_code
+              Buffers: shared hit=3920 read=1
+              I/O Timings: shared read=8.103
+              ->  Index Only Scan using idx_fo_route_date on flight_operation  (cost=0.43..3587.31 rows=94514 width=8) (actual time=20.002..38.607 rows=97519.00 loops=1)
+                    Index Cond: ((origin_code = 'PHL'::bpchar) AND (flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date))
+                    Heap Fetches: 0
+                    Index Searches: 1
+                    Buffers: shared hit=3920 read=1
+                    I/O Timings: shared read=8.103
+Planning:
+  Buffers: shared hit=8
+Planning Time: 39.866 ms
+Execution Time: 58.527 ms

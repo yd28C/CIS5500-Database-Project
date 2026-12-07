@@ -1,0 +1,40 @@
+Limit  (cost=138452.13..138452.14 rows=5 width=16) (actual time=3884.000..3952.706 rows=5.00 loops=1)
+  Buffers: shared hit=16583 read=69489
+  I/O Timings: shared read=10150.794
+  ->  Sort  (cost=138452.13..138452.95 rows=329 width=16) (actual time=3883.994..3952.698 rows=5.00 loops=1)
+        Sort Key: (count(*)) DESC, destination_code
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=16583 read=69489
+        I/O Timings: shared read=10150.794
+        ->  Finalize GroupAggregate  (cost=138347.41..138446.66 rows=329 width=16) (actual time=3883.842..3952.672 rows=88.00 loops=1)
+              Group Key: destination_code
+              Buffers: shared hit=16583 read=69489
+              I/O Timings: shared read=10150.794
+              ->  Gather Merge  (cost=138347.41..138439.42 rows=790 width=16) (actual time=3883.830..3952.609 rows=248.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=16583 read=69489
+                    I/O Timings: shared read=10150.794
+                    ->  Sort  (cost=137347.39..137348.21 rows=329 width=16) (actual time=3837.034..3837.043 rows=82.67 loops=3)
+                          Sort Key: destination_code
+                          Sort Method: quicksort  Memory: 27kB
+                          Buffers: shared hit=16583 read=69489
+                          I/O Timings: shared read=10150.794
+                          Worker 0:  Sort Method: quicksort  Memory: 27kB
+                          Worker 1:  Sort Method: quicksort  Memory: 27kB
+                          ->  Partial HashAggregate  (cost=137330.34..137333.63 rows=329 width=16) (actual time=3823.738..3823.757 rows=82.67 loops=3)
+                                Group Key: destination_code
+                                Batches: 1  Memory Usage: 48kB
+                                Buffers: shared hit=16569 read=69489
+                                I/O Timings: shared read=10150.794
+                                Worker 0:  Batches: 1  Memory Usage: 48kB
+                                Worker 1:  Batches: 1  Memory Usage: 48kB
+                                ->  Parallel Seq Scan on flight_operation  (cost=0.00..137118.32 rows=42405 width=8) (actual time=8.877..3811.897 rows=32506.33 loops=3)
+                                      Filter: ((flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date) AND (origin_code = 'PHL'::bpchar))
+                                      Rows Removed by Filter: 2301367
+                                      Buffers: shared hit=16569 read=69489
+                                      I/O Timings: shared read=10150.794
+Planning:
+  Buffers: shared hit=9
+Planning Time: 12.598 ms
+Execution Time: 3954.889 ms

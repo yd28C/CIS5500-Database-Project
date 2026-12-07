@@ -1,0 +1,131 @@
+Sort  (cost=15142.98..15143.00 rows=7 width=454) (actual time=874.632..893.691 rows=7.00 loops=1)
+  Sort Key: selected.scheduled_dep_hhmm, selected.flight_number
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=674 read=7821
+  I/O Timings: shared read=1407.442
+  CTE selected
+    ->  Hash Left Join  (cost=1.91..34.08 rows=7 width=280) (actual time=4.922..11.379 rows=7.00 loops=1)
+          Hash Cond: ((fo_1.airline_code)::text = (a.airline_code)::text)
+          Buffers: shared read=11
+          I/O Timings: shared read=11.241
+          ->  Index Scan using idx_fo_route_date on flight_operation fo_1  (cost=0.43..32.59 rows=7 width=62) (actual time=3.750..10.191 rows=7.00 loops=1)
+                Index Cond: ((origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar) AND (flight_date = '2025-05-15'::date))
+                Index Searches: 1
+                Buffers: shared read=10
+                I/O Timings: shared read=10.121
+          ->  Hash  (cost=1.21..1.21 rows=21 width=234) (actual time=1.152..1.153 rows=21.00 loops=1)
+                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                Buffers: shared read=1
+                I/O Timings: shared read=1.121
+                ->  Seq Scan on airline a  (cost=0.00..1.21 rows=21 width=234) (actual time=1.136..1.139 rows=21.00 loops=1)
+                      Buffers: shared read=1
+                      I/O Timings: shared read=1.121
+  CTE carriers
+    ->  HashAggregate  (cost=0.16..0.23 rows=7 width=16) (actual time=0.010..0.011 rows=2.00 loops=1)
+          Group Key: selected_1.airline_code
+          Batches: 1  Memory Usage: 32kB
+          ->  CTE Scan on selected selected_1  (cost=0.00..0.14 rows=7 width=16) (actual time=0.001..0.002 rows=7.00 loops=1)
+                Storage: Memory  Maximum Storage: 17kB
+  ->  Merge Left Join  (cost=13599.66..15108.58 rows=7 width=454) (actual time=841.627..893.651 rows=7.00 loops=1)
+        Merge Cond: ((selected.airline_code)::text = (s.airline_code)::text)
+        Buffers: shared hit=668 read=7821
+        I/O Timings: shared read=1407.442
+        ->  Merge Left Join  (cost=861.10..863.84 rows=7 width=350) (actual time=20.615..20.647 rows=7.00 loops=1)
+              Merge Cond: ((selected.airline_code)::text = (fo.airline_code)::text)
+              Buffers: shared hit=10 read=27
+              I/O Timings: shared read=18.560
+              ->  Sort  (cost=0.24..0.26 rows=7 width=270) (actual time=11.410..11.412 rows=7.00 loops=1)
+                    Sort Key: selected.airline_code
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared read=11
+                    I/O Timings: shared read=11.241
+                    ->  CTE Scan on selected  (cost=0.00..0.14 rows=7 width=270) (actual time=4.927..11.395 rows=7.00 loops=1)
+                          Storage: Memory  Maximum Storage: 17kB
+                          Buffers: shared read=11
+                          I/O Timings: shared read=11.241
+              ->  GroupAggregate  (cost=860.86..863.32 rows=14 width=83) (actual time=9.199..9.222 rows=2.00 loops=1)
+                    Group Key: fo.airline_code
+                    Buffers: shared hit=10 read=16
+                    I/O Timings: shared read=7.318
+                    ->  Sort  (cost=860.86..861.13 rows=109 width=9) (actual time=9.141..9.155 rows=211.00 loops=1)
+                          Sort Key: fo.airline_code
+                          Sort Method: quicksort  Memory: 29kB
+                          Buffers: shared hit=10 read=16
+                          I/O Timings: shared read=7.318
+                          ->  Hash Join  (cost=8.00..857.17 rows=109 width=9) (actual time=0.100..9.079 rows=211.00 loops=1)
+                                Hash Cond: ((fo.airline_code)::text = (c.airline_code)::text)
+                                Buffers: shared hit=10 read=16
+                                I/O Timings: shared read=7.318
+                                ->  Bitmap Heap Scan on flight_operation fo  (cost=7.77..855.03 rows=218 width=9) (actual time=0.059..8.955 rows=221.00 loops=1)
+                                      Recheck Cond: ((origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar) AND (flight_date >= (date_trunc('month'::text, ('2025-05-15'::date)::timestamp with time zone))::date) AND (flight_date < ((date_trunc('month'::text, ('2025-05-15'::date)::timestamp with time zone) + '1 mon'::interval))::date))
+                                      Heap Blocks: exact=23
+                                      Buffers: shared hit=10 read=16
+                                      I/O Timings: shared read=7.318
+                                      ->  Bitmap Index Scan on idx_fo_route_date  (cost=0.00..7.72 rows=218 width=0) (actual time=0.041..0.041 rows=221.00 loops=1)
+                                            Index Cond: ((origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar) AND (flight_date >= (date_trunc('month'::text, ('2025-05-15'::date)::timestamp with time zone))::date) AND (flight_date < ((date_trunc('month'::text, ('2025-05-15'::date)::timestamp with time zone) + '1 mon'::interval))::date))
+                                            Index Searches: 1
+                                            Buffers: shared hit=3
+                                ->  Hash  (cost=0.14..0.14 rows=7 width=16) (actual time=0.016..0.016 rows=2.00 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      ->  CTE Scan on carriers c  (cost=0.00..0.14 rows=7 width=16) (actual time=0.011..0.012 rows=2.00 loops=1)
+                                            Storage: Memory  Maximum Storage: 17kB
+        ->  GroupAggregate  (cost=12738.57..14244.59 rows=7 width=107) (actual time=821.006..872.991 rows=2.00 loops=1)
+              Group Key: s.airline_code
+              Buffers: shared hit=658 read=7794
+              I/O Timings: shared read=1388.882
+              ->  Nested Loop  (cost=12738.57..14123.59 rows=8059 width=9) (actual time=400.753..865.016 rows=4624.00 loops=1)
+                    Join Filter: ((s.leg_id)::text = (f.leg_id)::text)
+                    Buffers: shared hit=650 read=7794
+                    I/O Timings: shared read=1388.882
+                    ->  Merge Join  (cost=12738.00..12769.89 rows=238 width=69) (actual time=397.876..417.868 rows=173.00 loops=1)
+                          Merge Cond: ((s.airline_code)::text = (c_1.airline_code)::text)
+                          Buffers: shared hit=74 read=7397
+                          I/O Timings: shared read=951.207
+                          ->  Gather Merge  (cost=12737.77..12765.48 rows=238 width=69) (actual time=397.046..416.457 rows=173.00 loops=1)
+                                Workers Planned: 2
+                                Workers Launched: 2
+                                Buffers: shared hit=74 read=7397
+                                I/O Timings: shared read=951.207
+                                ->  Sort  (cost=11737.74..11737.99 rows=99 width=69) (actual time=366.871..367.816 rows=57.67 loops=3)
+                                      Sort Key: s.airline_code
+                                      Sort Method: quicksort  Memory: 29kB
+                                      Buffers: shared hit=74 read=7397
+                                      I/O Timings: shared read=951.207
+                                      Worker 0:  Sort Method: quicksort  Memory: 30kB
+                                      Worker 1:  Sort Method: quicksort  Memory: 29kB
+                                      ->  Hash Join  (cost=124.42..11734.46 rows=99 width=69) (actual time=30.030..366.605 rows=57.67 loops=3)
+                                            Hash Cond: ((i.leg_id)::text = (s.leg_id)::text)
+                                            Buffers: shared hit=58 read=7397
+                                            I/O Timings: shared read=951.207
+                                            ->  Parallel Seq Scan on itinerary i  (cost=0.00..11477.59 rows=35055 width=33) (actual time=1.202..352.097 rows=28273.67 loops=3)
+                                                  Filter: (is_nonstop AND (flight_date >= '2022-05-01'::date) AND (flight_date < '2022-06-01 00:00:00'::timestamp without time zone))
+                                                  Rows Removed by Filter: 188931
+                                                  Buffers: shared hit=23 read=7382
+                                                  I/O Timings: shared read=941.669
+                                            ->  Hash  (cost=101.34..101.34 rows=1846 width=36) (actual time=4.006..4.007 rows=1490.00 loops=3)
+                                                  Buckets: 2048  Batches: 1  Memory Usage: 115kB
+                                                  Buffers: shared hit=35 read=15
+                                                  I/O Timings: shared read=9.537
+                                                  ->  Index Only Scan using idx_segment_route on segment s  (cost=0.42..101.34 rows=1846 width=36) (actual time=1.325..3.525 rows=1490.00 loops=3)
+                                                        Index Cond: ((origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar))
+                                                        Heap Fetches: 0
+                                                        Index Searches: 3
+                                                        Buffers: shared hit=35 read=15
+                                                        I/O Timings: shared read=9.537
+                          ->  Sort  (cost=0.24..0.26 rows=7 width=16) (actual time=0.813..0.934 rows=156.00 loops=1)
+                                Sort Key: c_1.airline_code
+                                Sort Method: quicksort  Memory: 25kB
+                                ->  CTE Scan on carriers c_1  (cost=0.00..0.14 rows=7 width=16) (actual time=0.001..0.002 rows=2.00 loops=1)
+                                      Storage: Memory  Maximum Storage: 17kB
+                    ->  Index Only Scan using idx_fare_quote_leg on fare_quote f  (cost=0.56..5.15 rows=43 width=39) (actual time=2.297..2.577 rows=26.73 loops=173)
+                          Index Cond: (leg_id = (i.leg_id)::text)
+                          Filter: ((search_date >= '2022-01-01'::date) AND (search_date < '2023-01-01'::date))
+                          Heap Fetches: 0
+                          Index Searches: 173
+                          Buffers: shared hit=576 read=397
+                          I/O Timings: shared read=437.676
+Planning:
+  Buffers: shared hit=629 read=22
+  I/O Timings: shared read=20.057
+Planning Time: 43.922 ms
+Execution Time: 895.479 ms

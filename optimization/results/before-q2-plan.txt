@@ -1,0 +1,37 @@
+Sort  (cost=146599.71..146599.76 rows=21 width=346) (actual time=4722.440..4827.026 rows=3.00 loops=1)
+  Sort Key: (round(((100.0 * (count(*) FILTER (WHERE (fo.arr_delay_min >= 15)))::numeric) / (NULLIF(count(fo.arr_delay_min), 0))::numeric), 2)), a.airline_code
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=14748 read=71315
+  I/O Timings: shared read=9738.580
+  ->  GroupAggregate  (cost=1000.14..146599.24 rows=21 width=346) (actual time=4660.098..4815.712 rows=3.00 loops=1)
+        Group Key: a.airline_code
+        Buffers: shared hit=14745 read=71315
+        I/O Timings: shared read=9738.580
+        ->  Nested Loop  (cost=1000.14..146538.16 rows=2666 width=252) (actual time=4648.374..4792.916 rows=2524.00 loops=1)
+              Join Filter: ((fo.airline_code)::text = (a.airline_code)::text)
+              Rows Removed by Join Filter: 50480
+              Buffers: shared hit=14745 read=71315
+              I/O Timings: shared read=9738.580
+              ->  Index Scan using airline_pkey on airline a  (cost=0.14..12.45 rows=21 width=234) (actual time=1.009..31.843 rows=21.00 loops=1)
+                    Index Searches: 1
+                    Buffers: shared hit=1 read=1
+                    I/O Timings: shared read=0.994
+              ->  Materialize  (cost=1000.00..145692.58 rows=2666 width=21) (actual time=4.787..225.003 rows=2524.00 loops=21)
+                    Storage: Memory  Maximum Storage: 151kB
+                    Buffers: shared hit=14744 read=71314
+                    I/O Timings: shared read=9737.586
+                    ->  Gather  (cost=1000.00..145679.25 rows=2666 width=21) (actual time=100.509..4691.579 rows=2524.00 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=14744 read=71314
+                          I/O Timings: shared read=9737.586
+                          ->  Parallel Seq Scan on flight_operation fo  (cost=0.00..144412.65 rows=1111 width=21) (actual time=64.968..4525.453 rows=841.33 loops=3)
+                                Filter: ((flight_date >= '2025-01-01'::date) AND (flight_date < '2026-01-01'::date) AND (origin_code = 'PHL'::bpchar) AND (destination_code = 'LAX'::bpchar))
+                                Rows Removed by Filter: 2333032
+                                Buffers: shared hit=14744 read=71314
+                                I/O Timings: shared read=9737.586
+Planning:
+  Buffers: shared hit=29 read=1
+  I/O Timings: shared read=0.961
+Planning Time: 7.872 ms
+Execution Time: 4835.570 ms

@@ -24,9 +24,26 @@ const pool = new Pool({
   },
 });
 
+// Query result cache. The data is loaded once and never changes while the app runs,
+// so results for the same SQL + parameters can be reused without invalidation.
+// The Map keeps insertion order, so deleting the oldest key gives a simple LRU.
+const CACHE_LIMIT = Number(process.env.QUERY_CACHE_SIZE ?? 500);
+const cache = new Map();
+
 // Run a query with $1, $2, ... placeholders and return the rows.
 async function query(text, params = []) {
+  const key = `${text}\u0000${JSON.stringify(params)}`;
+  if (CACHE_LIMIT > 0 && cache.has(key)) {
+    const rows = cache.get(key);
+    cache.delete(key); // move to most-recently-used position
+    cache.set(key, rows);
+    return rows;
+  }
   const result = await pool.query(text, params);
+  if (CACHE_LIMIT > 0) {
+    cache.set(key, result.rows);
+    if (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
+  }
   return result.rows;
 }
 
