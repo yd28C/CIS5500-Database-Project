@@ -18,7 +18,7 @@ const only = option('only', null)?.split(',');
 
 // Sample inputs match the examples in the API spec.
 const CASES = [
-  { id: 'q1', file: 'q1-search-flights.sql', input: 'PHL→LAX, 2025-05-15, any ticket', params: ['PHL', 'LAX', '2025-05-15', null, null, 'any'] },
+  { id: 'q1', file: 'q1-search-flights.sql', input: 'PHL→LAX, 2025-05-15, any ticket', params: ['PHL', 'LAX', '2025-05-15', null, null, 'any', 'America/New_York'] },
   { id: 'q2', file: 'q2-route-reliability.sql', input: 'PHL→LAX', params: ['PHL', 'LAX'] },
   { id: 'q3', file: 'q3-booking-trends.sql', input: '(no input; all 2022 nonstop quotes)', params: [] },
   { id: 'q4', file: 'q4-airline-summary.sql', input: 'airline AA', params: ['AA'] },

@@ -24,6 +24,8 @@ The unit tests in `test/unit/` exercise the Q1–Q10 route handlers with simulat
 
 ## Flights
 
+`GET /flights/airports` lists airports with at least one 2025 flight operation. Each row includes `airport_code`, `city`, `state`, `has_departures` and `has_arrivals`. The Flights page uses those flags for its From and To choices. Its travel date is matched to the same month and day in 2025 before calling Q1.
+
 ### Q1: GET /flights/search
 
 All request parameters below are URL query parameters. Search individual 2025 flight operations and attach separately aggregated route reliability and 2022 fare references. Historical fares are not prices for the 2025 flights.
@@ -35,7 +37,9 @@ All request parameters below are URL query parameters. Search individual 2025 fl
 | departureStart, departureEnd | string | no | Local scheduled departure range, HH:MM; start inclusive and end exclusive |
 | ticketType | string | no | `any` (default), `basic`, or `refundable`; filters historical quotes only |
 
-SQL parameters: `$1` origin, `$2` destination, `$3` flight date, `$4` and `$5` local departure times as HHMM integers, `$6` ticket type. Fare statistics match the route, airline code and departure month, with all matching 2022 search dates and booking windows. Empty fare matches return null fare values and zero quotes. Operating and marketing carrier codes may differ. Departure time filtering does not filter historical fares. Invalid inputs return 400; database failures return 500.
+SQL parameters are origin ($1), destination ($2), historical date ($3), local departure bounds ($4 and $5), ticket type ($6), and the origin's IANA time zone ($7). Airport time zones are sourced from [airportsdata](https://github.com/mborsetti/airportsdata), with the PBI time zone retained under its historical code.
+
+The 2022 quotes lack flight numbers. A match uses the same directional route, carrier code and month/day, with a local departure time within 60 minutes of the 2025 scheduled departure. Empty matches return null fare values and zero quotes. The departure time filter limits the displayed 2025 flights. Invalid inputs return 400. Database failures return 500.
 
 Response: an array of flight objects, ordered by local scheduled departure time and flight number.
 
@@ -47,10 +51,11 @@ Response: an array of flight objects, ordered by local scheduled departure time 
 | scheduled_elapsed_min | integer or null | Scheduled duration in minutes |
 | cancellation_code | string or null | Cancellation reason code |
 | dep_delay_min, arr_delay_min | integer or null | Actual departure and arrival delays, in minutes; negative values indicate early flights |
-| monthly_flights, measured_departures | integer | Scheduled flights and flights with departure-delay data on this route, airline and month |
+| monthly_flights, measured_departures | integer | Scheduled flights and flights with departure-delay data on this route, airline, flight number and month |
 | out_delay_rate, cancellation_rate | number or null | Percentage delayed among measured departures; percentage cancelled among scheduled flights |
 | median_fare, min_fare, max_fare | number or null | Median, lowest and highest matching historical fare, in dollars |
 | quote_count | integer | Number of matching historical quotes |
+| has_basic_economy, has_refundable | boolean | Whether the matching quotes include basic economy or refundable fares. These flags describe historical quotes and can overlap. |
 
 ### Q2: GET /routes/reliability
 
@@ -63,13 +68,13 @@ Compares airline reliability on a specified 2025 route, ordered by arrival delay
 
 Query parameters used in SQL: `$1 = origin`, `$2 = destination`
 
-Response: array of `{ airline_name: string or null, origin_code: string, destination_code: string, total_flights: integer, out_delay_rate: number or null, in_delay_rate: number or null, cancellation_rate: number }`.
+Response includes `airline_code`, `airline_name`, the route codes, `total_flights`, and the departure delay, arrival delay, and cancellation rates.
 
 Delay rates are the percentage of flights delayed by at least 15 minutes among flights with a recorded departure or arrival delay, respectively. Cancellation rate uses all scheduled flights for that airline on the route.
 
 ### Q3: GET /flights/booking-trends
 
-Returns nonstop fare averages for quotes observed in 2022 across all routes, grouped by the number of days between the search date and departure date. Same-day searches are excluded. No request or SQL parameters are supported.
+The Flights page supplies `origin`, `destination`, and a 2025 reference `date` as query parameters. The response averages 2022 nonstop quotes for the same directional route and departure month/day. Booking windows are 1–3, 4–7, 8–14, 15–29, and 30–60 days before departure. Same-day searches and searches made more than 60 days in advance are excluded. Requests without parameters return the original all-route summary.
 
 Response: an array of `{ booking_window: string, avg_price: number, total_quotes: integer }`, ordered from the shortest booking window to the longest. Empty windows are omitted. Invalid parameters return 400; a database failure returns 500.
 

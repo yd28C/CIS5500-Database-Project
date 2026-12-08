@@ -25,7 +25,7 @@ function get(url, handler = router) {
 }
 
 const search = '/flights/search?origin=phl&destination=lax&date=2025-05-15';
-const defaults = ['PHL', 'LAX', '2025-05-15', null, null, 'any'];
+const defaults = ['PHL', 'LAX', '2025-05-15', null, null, 'any', 'America/New_York'];
 const flights = [{ flight_number: 824, median_fare: 443.6 }];
 const routes = [{ origin_code: 'PHL', destination_code: 'ATL', number_of_flights: 5640 }];
 const months = [{ month: 1, precipitation_inches: null }, { month: 2, precipitation_inches: 0 }];
@@ -34,10 +34,13 @@ const months = [{ month: 1, precipitation_inches: null }, { month: 2, precipitat
 const endpoints = [
   { url: search, file: 'q1-search-flights.sql', params: defaults, rows: flights },
   { url: search + '&departureStart=00:00&departureEnd=09:30&ticketType=basic',
-    file: 'q1-search-flights.sql', params: ['PHL', 'LAX', '2025-05-15', 0, 930, 'basic'], rows: [] },
+    file: 'q1-search-flights.sql', params: ['PHL', 'LAX', '2025-05-15', 0, 930, 'basic', 'America/New_York'], rows: [] },
   { url: '/routes/reliability?origin=phl&destination=lax', file: 'q2-route-reliability.sql',
     params: ['PHL', 'LAX'], rows: [{ airline_name: 'American Airlines', in_delay_rate: 16 }] },
   { url: '/flights/booking-trends', file: 'q3-booking-trends.sql', rows: [{ booking_window: '1-3 days' }] },
+  { url: '/flights/booking-trends?origin=phl&destination=lax&date=2025-05-22',
+    file: 'q3-route-booking-trends.sql', params: ['PHL', 'LAX', '2025-05-22'],
+    rows: [{ booking_window: '30-60 days' }] },
   { url: '/airlines/3m/summary', file: 'q4-airline-summary.sql', params: ['3M'],
     rows: [{ airline_code: '3M', avg_ticket_price: null }], single: true },
   { url: '/airlines/aa/top-routes', file: 'q5-airline-top-routes.sql', params: ['AA', 5], rows: routes },
@@ -80,7 +83,7 @@ const badRequests = [
   [search + '&ticketType=business', 'ticketType'],
   ['/routes/reliability?origin=PHL&destination=12', 'three-letter'],
   ['/routes/reliability?origin=PHL&destination=LAX&year=2025', 'three-letter'],
-  ['/flights/booking-trends?origin=PHL', 'No query parameters'],
+  ['/flights/booking-trends?origin=PHL', 'Provide origin, destination'],
   ['/airlines/A!/summary', 'airlineCode'],
   ['/airlines/A!/reliability', 'airlineCode'],
   ['/airlines/A!/top-routes', 'airlineCode'],

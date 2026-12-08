@@ -126,3 +126,66 @@
   color: #536981;
   font-size: 0.875rem;
 }
+.travel-date {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.travel-date legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: #526780;
+  font-size: 12px;
+  font-weight: 700;
+}
+.travel-date > div {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 4px;
+}
+.travel-date select {
+  appearance: auto;
+  background-image: none;
+  padding: 0 4px;
+}
+@media (max-width: 850px) {
+  .search-grid .travel-date { grid-column: 1 / 3; }
+}
+@media (max-width: 560px) {
+  .search-grid .travel-date { grid-column: 1 / -1; }
+}
+
+.flight-time-filter {
+  position: relative;
+  min-width: 0;
+}
+.flight-time-filter button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #215fbb;
+  font-size: 12px;
+  line-height: inherit;
+}
+.flight-time-filter button:hover {
+  text-decoration: underline;
+}
+.flight-time-filter:has(button) label > span {
+  padding-right: 33px;
+}
+
+.flight-sidebar {
+  min-width: 0;
+}
+.route-performance th,
+.route-performance td {
+  padding: 10px 6px;
+  white-space: normal;
+}
+.route-performance table {
+  min-width: 350px;
+}

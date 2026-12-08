@@ -1,5 +1,5 @@
 -- $1 = origin, $2 = destination. Delay rates use flights measured in each direction.
-SELECT a.airline_name, fo.origin_code, fo.destination_code,
+SELECT a.airline_code, a.airline_name, fo.origin_code, fo.destination_code,
        COUNT(*) AS total_flights,
        ROUND(100.0 * COUNT(*) FILTER (WHERE fo.dep_delay_min >= 15)
              / NULLIF(COUNT(fo.dep_delay_min), 0), 2) AS out_delay_rate,
