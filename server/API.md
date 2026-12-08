@@ -8,6 +8,20 @@ Invalid parameters on the numbered routes return 400. A database failure returns
 
 **Delay rates.** `out_delay_rate` and `in_delay_rate` count delays of at least 15 minutes among flights with a departure or arrival measurement respectively. Q6 uses `scheduled_in_delay_rate` because it divides by all scheduled flights. Rates are percentages.
 
+## Backend unit tests and coverage
+
+From the repository root, run the following with Node.js 24. The tests run in memory and work without a running server, a database connection or a `.env` file.
+
+```sh
+cd server
+npm ci
+npm run coverage
+```
+
+Use the **All files** row for the overall result. Open `coverage/index.html` in a browser and select a filename to inspect individual lines and branches. The report covers every JavaScript file under `src/`, including files the tests never load. The command exits with an error if a test fails or any overall metric (statements, branches, functions or lines) drops below 85%. Run `npm test` for the tests alone.
+
+The unit tests in `test/unit/` exercise the Q1–Q10 route handlers with simulated requests and database responses, including parameter binding, validation and error handling. Separate tests cover the PostgreSQL adapter and cache. The Python API tests in `test/` check results against a running application and its dataset.
+
 ## Flights
 
 ### Q1: GET /flights/search
