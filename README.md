@@ -1,6 +1,6 @@
 # Flight Insights
 
-Flight Insights is a CIS 5500 web application for exploring U.S. domestic flight fares and reliability. Search a route for historical nonstop fare quotes, compare airlines’ delays and cancellations, or explore an airport’s destinations and monthly weather. Fares come from 2022 Expedia observations. Flight operations and weather come from 2025 BTS and NOAA records.
+Flight Insights is a web application for exploring U.S. domestic flight fares and reliability. Search a route for historical nonstop fare quotes, compare airlines’ delays and cancellations, or explore an airport’s destinations and monthly weather. Fares come from 2022 Expedia observations. Flight operations and weather come from 2025 BTS and NOAA records.
 
 [Open the deployed application](https://cis5500-database-project.onrender.com/)
 
