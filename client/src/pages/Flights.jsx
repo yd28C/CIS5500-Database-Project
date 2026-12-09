@@ -6,7 +6,11 @@ import AirportInput from '../AirportInput';
 const bookingWindows = ['1-3 days', '4-7 days', '8-14 days', '15-29 days', '30-60 days'];
 
 function Bars({ data }) {
-  if (!data?.length) return <p className="status">No fare trends available.</p>;
+  if (!data?.length) return (
+    <div className="status">
+      No fare trends available. Try a travel date from April 17 to November 19.
+    </div>
+  );
   const max = Math.max(...data.map(d => Number(d.avg_price)), 1);
   const prices = new Map(data.map(row => [row.booking_window, row.avg_price]));
   return <div className="bars">{bookingWindows.map(window => {
@@ -21,20 +25,24 @@ function Bars({ data }) {
   })}</div>;
 }
 
-function RoutePerformance({ origin, destination }) {
-  const params = new URLSearchParams({ origin, destination });
-  const state = useData(`/routes/reliability?${params}`);
+function RoutePerformance({ route }) {
+  const params = route && new URLSearchParams({
+    origin: route.origin,
+    destination: route.destination,
+  });
+  const state = useData(params ? `/routes/reliability?${params}` : null);
 
   return (
     <Card className="route-performance">
       <div className="section-heading">
         <div>
           <h2>Airline performance</h2>
-          <p>{origin} → {destination} · All 2025 flights</p>
+          <p>{route ? `${route.origin} → ${route.destination} · All 2025 flights` : 'Based on all 2025 flights.'}</p>
         </div>
+        <span className="section-icon" aria-hidden="true">✓</span>
       </div>
 
-      <Status state={state}>
+      {route && <Status state={state}>
         {state.data?.length ? (
             <div className="table-scroll">
               <table aria-label="Airline performance on this route">
@@ -63,7 +71,7 @@ function RoutePerformance({ origin, destination }) {
         ) : (
           <p className="status">No 2025 flights recorded for this route.</p>
         )}
-      </Status>
+      </Status>}
     </Card>
   );
 }
@@ -74,17 +82,11 @@ function flightTime(value) {
   return `${hhmm.slice(0, 2)}:${hhmm.slice(2)}`;
 }
 
-const ticketTypes = {
-  any: 'Any ticket',
-  basic: 'Basic economy',
-  refundable: 'Refundable',
-};
-
 function FareReference({ flight }) {
   if (!flight.quote_count) return 'No matching fares';
   const fareTypes = [
-    flight.has_basic_economy && ticketTypes.basic,
-    flight.has_refundable && ticketTypes.refundable,
+    flight.has_basic_economy && 'Basic economy',
+    flight.has_refundable && 'Refundable',
   ].filter(Boolean);
 
   return <>
@@ -118,7 +120,6 @@ export default function Flights() {
   const [date, setDate] = useState(defaultDate);
   const [departureStart, setDepartureStart] = useState('');
   const [departureEnd, setDepartureEnd] = useState('');
-  const [ticketType, setTicketType] = useState('any');
   const [sort, setSort] = useState('departure');
   const [submittedRoute, setSubmittedRoute] = useState(null);
   const invalidTimeRange = departureStart && departureEnd && departureStart >= departureEnd;
@@ -128,7 +129,6 @@ export default function Flights() {
       origin: submittedRoute.origin,
       destination: submittedRoute.destination,
       date: submittedRoute.referenceDate,
-      ticketType,
     });
     if (departureStart) params.set('departureStart', departureStart);
     if (departureEnd) params.set('departureEnd', departureEnd);
@@ -206,9 +206,6 @@ export default function Flights() {
         <div className="filters">
           <TimeFilter label="Departure from" value={departureStart} onChange={setDepartureStart} />
           <TimeFilter label="Departure before" value={departureEnd} onChange={setDepartureEnd} />
-          <Select label="Ticket type" value={ticketType} onChange={setTicketType}>
-            {Object.entries(ticketTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </Select>
           <Select label="Sort by" value={sort} onChange={setSort}><option value="departure">Departure time</option><option value="duration">Shortest duration</option><option value="price">2022 median fare</option></Select>
           <span className="filter-note">Departure times use the origin’s local time.</span>
           {invalidTimeRange && <span role="alert" className="filter-note error">Departure from must be earlier than Departure before.</span>}
@@ -221,13 +218,10 @@ export default function Flights() {
           ? `Travel date ${submittedRoute.date}. Historical date 2022${submittedRoute.referenceDate.slice(4)}.`
           : 'Based on 2022 data.'}</p>
       </div><span className="section-icon">↗</span></div>{submittedRoute && <Status state={trends}><Bars data={trends.data} /></Status>}</Card>
-        {submittedRoute && (
-          <RoutePerformance
-            key={`${submittedRoute.origin}-${submittedRoute.destination}`}
-            origin={submittedRoute.origin}
-            destination={submittedRoute.destination}
-          />
-        )}
+        <RoutePerformance
+          key={submittedRoute && `${submittedRoute.origin}-${submittedRoute.destination}`}
+          route={submittedRoute}
+        />
       </div>
     </div>
   </>;
